@@ -78,21 +78,20 @@ public class Application {
   	      .channel(c -> c.queue(10))                            // 18
   	      .publishSubscribeChannel(c -> c                       // 19
   	        .subscribe(s ->                                     // 20
-  	          s.handle(m -> 
-  	            Uninterruptibles.sleepUninterruptibly(1, TimeUnit.SECONDS)))// 21
+  	          s.handle(m -> sleepUninterruptibly(1, TimeUnit.SECONDS)))// 21
   	        .subscribe(sub -> sub                               // 22
   	          .<OrderItem, String>transform(p ->                // 23
   	          		Thread.currentThread().getName()
   	          				+ " prepared cold drink #"
   	          				+ this.coldDrinkCounter.incrementAndGet()
-  	          				+ " for order #" + p.getOrderNumber() + ": " + p)// 24
-  	          .handle(m -> System.out.println(m.getPayload())))))            // 25
-  	    .subFlowMapping("false", sf -> sf                                    // 26
+  	          				+ " for order #" + p.getOrderNumber() 
+  	          				+ ": " + p)                          // 24
+  	          .handle(m -> System.out.println(m.getPayload())))))// 25
+  	    .subFlowMapping("false", sf -> sf                        // 26
   	      .channel(c -> c.queue(10))
   	      .publishSubscribeChannel(c -> c
   	        .subscribe(s ->
-  	          s.handle(m -> 
-  	            Uninterruptibles.sleepUninterruptibly(5, TimeUnit.SECONDS)))// 27
+  	          s.handle(m -> sleepUninterruptibly(5, TimeUnit.SECONDS)))// 27
   	        .subscribe(sub -> sub
   	          .<OrderItem, String>transform(p ->
   	          		Thread.currentThread().getName()
@@ -100,20 +99,20 @@ public class Application {
   	          				+ this.hotDrinkCounter.incrementAndGet()
   	          				+ " for order #" + p.getOrderNumber() + ": " + p)
   	          .handle(m -> System.out.println(m.getPayload()))))))
-  	  .<OrderItem, Drink>transform(orderItem ->                             // 28
+  	  .<OrderItem, Drink>transform(orderItem ->                 // 28
   	  		new Drink(orderItem.getOrderNumber(),
   	  				orderItem.getDrinkType(),
   	  				orderItem.isIced(),
-  	  				orderItem.getShots()))                                  // 29
-  	  .aggregate(aggregator -> aggregator                                   // 30
-  	    .outputProcessor(g ->                                               // 31
+  	  				orderItem.getShots()))                      // 29
+  	  .aggregate(aggregator -> aggregator                       // 30
+  	    .outputProcessor(g ->                                   // 31
   	    		new Delivery(g.getMessages()
   	    				.stream()
   	    				.map(message -> (Drink) message.getPayload())
-  	    				.collect(Collectors.toList())))                     // 32
-  	    .correlationStrategy(m -> 
-  	      ((Drink) m.getPayload()).getOrderNumber()), null)                 // 33
-  	  .handle(CharacterStreamWritingMessageHandler.stdout());               // 34
+  	    				.collect(Collectors.toList())))         // 32
+  	    .correlationStrategy(m ->
+  	      ((Drink) m.getPayload()).getOrderNumber()), null)     // 33
+  	  .handle(CharacterStreamWritingMessageHandler.stdout());   // 34
   }
 
 }
