@@ -34,85 +34,84 @@ The source code for our application is placed only in the single class and here 
 @IntegrationComponentScan            // 2
 public class Application {
 
-	public static void main(String[] args) throws Exception {
-		ConfigurableApplicationContext ctx = SpringApplication.run(Application.class, args);// 3
+  public static void main(String[] args) throws Exception {
+  	ConfigurableApplicationContext ctx =
+  	              SpringApplication.run(Application.class, args);// 3
 
-		Cafe cafe = ctx.getBean(Cafe.class);                                                // 4
-		for (int i = 1; i <= 100; i++) {                                                    // 5
-			Order order = new Order(i);
-			order.addItem(DrinkType.LATTE, 2, false);
-			order.addItem(DrinkType.MOCHA, 3, true);
-			cafe.placeOrder(order);
-		}
+  	Cafe cafe = ctx.getBean(Cafe.class);                         // 4
+  	for (int i = 1; i <= 100; i++) {                             // 5
+  		Order order = new Order(i);
+  		order.addItem(DrinkType.LATTE, 2, false); //hot
+  		order.addItem(DrinkType.MOCHA, 3, true);  //iced
+  		cafe.placeOrder(order);
+  	}
 
-		System.out.println("Hit 'Enter' to terminate");                                     // 6
-		System.in.read();
-		ctx.close();
-	}
+  	System.out.println("Hit 'Enter' to terminate");              // 6
+  	System.in.read();
+  	ctx.close();
+  }
 
-	@MessagingGateway                                                                       // 7
-	public interface Cafe {
+  @MessagingGateway                                              // 7
+  public interface Cafe {
 
-		@Gateway(requestChannel = "orders.input")                                           // 8
-		void placeOrder(Order order);                                                       // 9
+  	@Gateway(requestChannel = "orders.input")                    // 8
+  	void placeOrder(Order order);                                // 9
 
-	}
+  }
 
-	private AtomicInteger hotDrinkCounter = new AtomicInteger();
+  private AtomicInteger hotDrinkCounter = new AtomicInteger();
 
-	private AtomicInteger coldDrinkCounter = new AtomicInteger();                           // 10
+  private AtomicInteger coldDrinkCounter = new AtomicInteger();  // 10
 
-	@Bean(name = PollerMetadata.DEFAULT_POLLER)
-	public PollerMetadata poller() {                                                        // 11
-		return Pollers.fixedDelay(1000).get();
-	}
+  @Bean(name = PollerMetadata.DEFAULT_POLLER)
+  public PollerMetadata poller() {                               // 11
+  	return Pollers.fixedDelay(1000).get();
+  }
 
-	@Bean
-	public IntegrationFlow orders() {                                                       // 12
-		return f -> f                                                                       // 13
-				.split(Order.class, Order::getItems)                                        // 14
-				.channel(c -> c.executor(Executors.newCachedThreadPool()))                  // 15
-				.<OrderItem, Boolean>route(OrderItem::isIced, mapping -> mapping                             // 16
-						.subFlowMapping("true", sf -> sf                                    // 17
-								.channel(c -> c.queue(10))                                  // 18
-								.publishSubscribeChannel(c -> c                             // 19
-										.subscribe(s ->                                     // 20
-												s.handle(m ->
-														Uninterruptibles.sleepUninterruptibly(1, TimeUnit.SECONDS)))// 21
-										.subscribe(sub -> sub                               // 22
-												.<OrderItem, String>transform(p ->                          // 23
-														Thread.currentThread().getName()
-																+ " prepared cold drink #"
-																+ this.coldDrinkCounter.incrementAndGet()
-																+ " for order #" + p.getOrderNumber() + ": " + p)// 24
-												.handle(m -> System.out.println(m.getPayload())))))              // 25
-						.subFlowMapping("false", sf -> sf                                   // 26
-								.channel(c -> c.queue(10))
-								.publishSubscribeChannel(c -> c
-										.subscribe(s ->
-												s.handle(m ->
-														Uninterruptibles.sleepUninterruptibly(5, TimeUnit.SECONDS)))// 27
-										.subscribe(sub -> sub
-												.<OrderItem, String>transform(p ->
-														Thread.currentThread().getName()
-																+ " prepared hot drink #"
-																+ this.hotDrinkCounter.incrementAndGet()
-																+ " for order #" + p.getOrderNumber() + ": " + p)
-												.handle(m -> System.out.println(m.getPayload()))))))
-				.<OrderItem, Drink>transform(orderItem ->                                                  // 28
-						new Drink(orderItem.getOrderNumber(),
-								orderItem.getDrinkType(),
-								orderItem.isIced(),
-								orderItem.getShots()))                                      // 29
-				.aggregate(aggregator -> aggregator                                         // 30
-						.outputProcessor(g ->                                               // 31
-								new Delivery(g.getMessages()
-										.stream()
-										.map(message -> (Drink) message.getPayload())
-										.collect(Collectors.toList())))                     // 32
-						.correlationStrategy(m -> ((Drink) m.getPayload()).getOrderNumber()), null)// 33
-				.handle(CharacterStreamWritingMessageHandler.stdout());                            // 34
-	}
+  @Bean
+  public IntegrationFlow orders() {                             // 12
+  	return f -> f                                               // 13
+  	  .split(Order.class, Order::getItems)                      // 14
+  	  .channel(c -> c.executor(Executors.newCachedThreadPool()))// 15
+  	  .<OrderItem, Boolean>route(OrderItem::isIced, mapping -> mapping // 16
+  	    .subFlowMapping("true", sf -> sf                        // 17
+  	      .channel(c -> c.queue(10))                            // 18
+  	      .publishSubscribeChannel(c -> c                       // 19
+  	        .subscribe(s ->                                     // 20
+  	          s.handle(m -> Uninterruptibles.sleepUninterruptibly(1, TimeUnit.SECONDS)))// 21
+  	        .subscribe(sub -> sub                               // 22
+  	          .<OrderItem, String>transform(p ->                // 23
+  	          		Thread.currentThread().getName()
+  	          				+ " prepared cold drink #"
+  	          				+ this.coldDrinkCounter.incrementAndGet()
+  	          				+ " for order #" + p.getOrderNumber() + ": " + p)// 24
+  	          .handle(m -> System.out.println(m.getPayload())))))            // 25
+  	    .subFlowMapping("false", sf -> sf                                    // 26
+  	      .channel(c -> c.queue(10))
+  	      .publishSubscribeChannel(c -> c
+  	        .subscribe(s ->
+  	        		s.handle(m -> Uninterruptibles.sleepUninterruptibly(5, TimeUnit.SECONDS)))// 27
+  	        .subscribe(sub -> sub
+  	          .<OrderItem, String>transform(p ->
+  	          		Thread.currentThread().getName()
+  	          				+ " prepared hot drink #"
+  	          				+ this.hotDrinkCounter.incrementAndGet()
+  	          				+ " for order #" + p.getOrderNumber() + ": " + p)
+  	          .handle(m -> System.out.println(m.getPayload()))))))
+  	  .<OrderItem, Drink>transform(orderItem ->                             // 28
+  	  		new Drink(orderItem.getOrderNumber(),
+  	  				orderItem.getDrinkType(),
+  	  				orderItem.isIced(),
+  	  				orderItem.getShots()))                                  // 29
+  	  .aggregate(aggregator -> aggregator                                   // 30
+  	    .outputProcessor(g ->                                               // 31
+  	    		new Delivery(g.getMessages()
+  	    				.stream()
+  	    				.map(message -> (Drink) message.getPayload())
+  	    				.collect(Collectors.toList())))                     // 32
+  	    .correlationStrategy(m -> ((Drink) m.getPayload()).getOrderNumber()), null)// 33
+  	  .handle(CharacterStreamWritingMessageHandler.stdout());                      // 34
+  }
 
 }
 ````
