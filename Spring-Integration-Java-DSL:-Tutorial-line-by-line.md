@@ -78,7 +78,8 @@ public class Application {
   	      .channel(c -> c.queue(10))                            // 18
   	      .publishSubscribeChannel(c -> c                       // 19
   	        .subscribe(s ->                                     // 20
-  	          s.handle(m -> Uninterruptibles.sleepUninterruptibly(1, TimeUnit.SECONDS)))// 21
+  	          s.handle(m -> 
+  	            Uninterruptibles.sleepUninterruptibly(1, TimeUnit.SECONDS)))// 21
   	        .subscribe(sub -> sub                               // 22
   	          .<OrderItem, String>transform(p ->                // 23
   	          		Thread.currentThread().getName()
@@ -90,7 +91,8 @@ public class Application {
   	      .channel(c -> c.queue(10))
   	      .publishSubscribeChannel(c -> c
   	        .subscribe(s ->
-  	        		s.handle(m -> Uninterruptibles.sleepUninterruptibly(5, TimeUnit.SECONDS)))// 27
+  	          s.handle(m -> 
+  	            Uninterruptibles.sleepUninterruptibly(5, TimeUnit.SECONDS)))// 27
   	        .subscribe(sub -> sub
   	          .<OrderItem, String>transform(p ->
   	          		Thread.currentThread().getName()
@@ -109,8 +111,9 @@ public class Application {
   	    				.stream()
   	    				.map(message -> (Drink) message.getPayload())
   	    				.collect(Collectors.toList())))                     // 32
-  	    .correlationStrategy(m -> ((Drink) m.getPayload()).getOrderNumber()), null)// 33
-  	  .handle(CharacterStreamWritingMessageHandler.stdout());                      // 34
+  	    .correlationStrategy(m -> 
+  	      ((Drink) m.getPayload()).getOrderNumber()), null)                 // 33
+  	  .handle(CharacterStreamWritingMessageHandler.stdout());               // 34
   }
 
 }
