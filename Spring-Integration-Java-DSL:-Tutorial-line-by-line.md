@@ -40,10 +40,10 @@ public class Application {
 
   	Cafe cafe = ctx.getBean(Cafe.class);                         // 4
   	for (int i = 1; i <= 100; i++) {                             // 5
-  		Order order = new Order(i);
-  		order.addItem(DrinkType.LATTE, 2, false); //hot
-  		order.addItem(DrinkType.MOCHA, 3, true);  //iced
-  		cafe.placeOrder(order);
+       Order order = new Order(i);
+       order.addItem(DrinkType.LATTE, 2, false); //hot
+       order.addItem(DrinkType.MOCHA, 3, true);  //iced
+       cafe.placeOrder(order);
   	}
 
   	System.out.println("Hit 'Enter' to terminate");              // 6
@@ -80,12 +80,12 @@ public class Application {
   	        .subscribe(s ->                                     // 20
   	          s.handle(m -> sleepUninterruptibly(1, TimeUnit.SECONDS)))// 21
   	        .subscribe(sub -> sub                               // 22
-  	          .<OrderItem, String>transform(p ->                // 23
-  	          		Thread.currentThread().getName()
-  	          				+ " prepared cold drink #"
-  	          				+ this.coldDrinkCounter.incrementAndGet()
-  	          				+ " for order #" + p.getOrderNumber() 
-  	          				+ ": " + p)                          // 24
+  	          .<OrderItem, String>transform(item ->             // 23
+  	            Thread.currentThread().getName()
+  	              + " prepared cold drink #"
+  	              + this.coldDrinkCounter.incrementAndGet()
+  	              + " for order #" + item.getOrderNumber()
+  	              + ": " + item)                                 // 24
   	          .handle(m -> System.out.println(m.getPayload())))))// 25
   	    .subFlowMapping("false", sf -> sf                        // 26
   	      .channel(c -> c.queue(10))
@@ -93,23 +93,24 @@ public class Application {
   	        .subscribe(s ->
   	          s.handle(m -> sleepUninterruptibly(5, TimeUnit.SECONDS)))// 27
   	        .subscribe(sub -> sub
-  	          .<OrderItem, String>transform(p ->
-  	          		Thread.currentThread().getName()
-  	          				+ " prepared hot drink #"
-  	          				+ this.hotDrinkCounter.incrementAndGet()
-  	          				+ " for order #" + p.getOrderNumber() + ": " + p)
+  	          .<OrderItem, String>transform(item ->
+  	            Thread.currentThread().getName()
+  	              + " prepared hot drink #"
+  	              + this.hotDrinkCounter.incrementAndGet()
+  	              + " for order #" + item.getOrderNumber()
+  	              + ": " + item)
   	          .handle(m -> System.out.println(m.getPayload()))))))
   	  .<OrderItem, Drink>transform(orderItem ->                 // 28
-  	  		new Drink(orderItem.getOrderNumber(),
-  	  				orderItem.getDrinkType(),
-  	  				orderItem.isIced(),
-  	  				orderItem.getShots()))                      // 29
+  	    new Drink(orderItem.getOrderNumber(),
+  	      orderItem.getDrinkType(),
+  	      orderItem.isIced(),
+  	      orderItem.getShots()))                                // 29
   	  .aggregate(aggregator -> aggregator                       // 30
-  	    .outputProcessor(g ->                                   // 31
-  	    		new Delivery(g.getMessages()
-  	    				.stream()
-  	    				.map(message -> (Drink) message.getPayload())
-  	    				.collect(Collectors.toList())))         // 32
+  	    .outputProcessor(group ->                               // 31
+  	      new Delivery(group.getMessages()
+  	        .stream()
+  	        .map(message -> (Drink) message.getPayload())
+  	        .collect(Collectors.toList())))                     // 32
   	    .correlationStrategy(m ->
   	      ((Drink) m.getPayload()).getOrderNumber()), null)     // 33
   	  .handle(CharacterStreamWritingMessageHandler.stdout());   // 34
@@ -117,7 +118,6 @@ public class Application {
 
 }
 ````
-(Sorry for the wide code format, otherwise it won't be so readable)
 
 Well, let's perform surgery on it line by line!
 
@@ -154,10 +154,68 @@ application context. The purpose of this `Proxy` to wrap parameters to the `Mess
 
 8. `@Gateway` - the method level annotation to district business logic by methods as well as by the target
 integration flows. In this sample we use `requestChannel` reference as `orders.input`, which is a `MessageChannel`
-bean name of our `IntegrationFlow` input channel (see below).
+bean name of our `IntegrationFlow` input channel (see below #13).
 
 9. The interface method is a central point to interact from end-application with integration layer. This method has
 `void` return type. It means that our integration flow is `one-way` and we just send messages to the integration
 flow, but don't wait reply.
 
 10. Two counters to gather the information how our cafe works with drinks.
+
+11. The `default` `poller` bean. It is a analogue of `<poller default="true">` component from Spring Integration XML
+configuration.
+Requires for endpoint which `inputChannel` is `PollableChannel`. In our case it is necessary for for two Cafe
+`queues` - hot and iced (see below). Here we use the `Pollers` factory from DSL project to get a gain of method-chain
+fluent API. Note, the `Pollers` can be used directly from the `IntegrationFlow` definition, when we are interested in
+specific `poller` for concrete endpoint.
+
+12. The `IntegrationFlow` bean definition. It is a central component of Spring Integration Java DSL, although it does
+ not play any role at runtime, just on the bean registration phase. All other code below registers Spring
+ Integration components (`MessageChannel`, `MessageHandler`, `EventDrivenConsumer`, `MessageProducer`,
+ `MessageSource` etc.) in the `IntegrationFlow` object, which is parsed from `IntegrationFlowBeanPostProcessor` to
+ process those components and register them as beans in the application context, if they aren't yet.
+
+13. The `IntegrationFlow` is `Consumer` functional interface, so we can minimize our code a bit and concentrate just
+only on the integration scenario requirements. Its `Lambda` accepts `IntegrationFlowDefinition` as an argument. This
+class offers comprehensive bunch of methods which can be composed to the `chain` and we call them `EIP-methods`,
+because they provide implementations for EI patterns and populate components from Spring Integration Core. On the bean
+registration phase the `IntegrationFlowBeanPostProcessor` converts this inline (Lambda) `IntegrationFlow` to the
+`StandardIntegrationFlow` and processes its components. The same we can achieve using `IntegrationFlows` factory, but
+ we find the Lambda definition as less noisy. An `IntegrationFlow` definition using Lambda populates `DirectChannel`
+ as an `inputChannel` of the flow and it is registered in the application context as bean with the name
+ `orders.input` in this our sample. That's why we use that name for the `Cafe` gateway.
+
+14. Since our integration flow accepts message through the `orders.input` channel we are ready to consume and process
+ them. The first EIP-method in our scenario is `.split()`. As long as we know the message `payload` from `orders.input`
+ channel is `Order` domain object, we can simply use its type here to get a gain from Java 8 `method-reference`
+ feature. The first parameter is a type of message `payload` we expect, and the second is method reference to the
+ `getItems`, which returns `Collection<OrderItem>`. So, we ready to perform `split` EI pattern, when we send each
+ collection entry as separate message to the next channel. On background the `.split()` registers
+ `MethodInvokingSplitter` `MessageHandler` implementation and the `EventDrivenConsumer` for that `MessageHandler` and
+  for the `orders.input` as `inputChannel`.
+
+15. The `.channel()` EIP-method allows to specify the concrete `MessageChannel` between endpoints, as it is done via
+`output-channel`/`input-channel` attributes with Spring Integration XML configuration. By default endpoints in the
+DSL integration flow definition are wired with `DirectChannel`s, which get the bean names based on the `IntegrationFlow`
+bean name and `index` in the flow chain. In this case we use another `Lambda` expression, which suggest to select
+specific `MessageChannel` implementation from its `Channels` factory and configure them with fluent API. The current
+channel here is `ExecutorChannel` to allow to distribute messages from `splitter` to separate `Thread`s, to process
+them in parallel in the downstream flow.
+
+16. The next EIP-method in our scenario is `.route()`, to sever `hot/iced` to different Cafe "divisions". We again
+use here the method reference feature to get the `routingKey` from incoming message. The second Lambda parameter
+represents a `router mapping` - something similar to `<mapping>` sub-element for the `<router>` component from
+Spring Integration XML configuration. However we are here with Java and can go a bit further with its Lambda support!
+The Spring Integration Java DSL introduced `subflow` definition for the `router` in addition to traditional `channel
+mapping`.
+
+17. So, the `.subFlowMapping()` specifies the integration flow for the current router's `mappingKey`. We have in
+ this samples two subflows - `hot` and `iced`. The subflow is the same `IntegrationFlow` functional interface, therefore
+ we can do with its Lambda exactly the same what we do on top level `IntegrationFlow` definitions. The subflows don't
+ have any runtime dependency with its parent, it's just logical "band" between them.
+
+18. As we already know Lambda definition for `IntegrationFlow` starts from `[FLOW_BEAN_NAME].input` `DirectChannel`,
+so it may be a question "how does it work here if we specify `.channel()` again?". The DSL takes care of such a case
+and wires those two channels with `BridgeHandler` and endpoint for that one. In our sample we use here restricted
+`QueueChannel` to reflect the Cafe kitchen busy state from real life. And here it is place where we need that `global
+ poller` for the next endpoint which is listening on this channel.
