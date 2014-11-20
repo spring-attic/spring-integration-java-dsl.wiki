@@ -19,7 +19,7 @@ support which was an inspiration to figure out the DSL style. Of course, the
 [Spring Integration Core](http://projects.spring.io/spring-integration/) won't be behind the corner.
 
 The purpose of `Cafe Demo` application to demonstrate how EIP can be used to reflect the `order-delivery`
-scenario in a cafe from real life. With this application we do several drink orders - hot and iced.
+scenario in a cafe from the real life. With this application we do several drink orders - hot and iced.
 After run the application we can see in the standard output (`System.out.println`) how cold drinks are prepared quicker
 than hot. However the delivery for the whole order is postponed until hot drink will be ready.
 
@@ -140,13 +140,13 @@ from your CLASSPATH.
 is that entry point - in EIP terms `gateway`, when we can avoid the Messaging API from end application and just get
 deal with our domain (see below #7).
 
-5. To demonstrate the cafe "work" we do 100 orders with two drinks -one hot and one iced. And put the `Order` to the
+5. To demonstrate the cafe "work" we do 100 orders with two drinks - one hot and one iced. And put the `Order` to the
 `Cafe` gateway.
 
-6. Typically Spring Integration application is `async`, hence to avoid early exit from the `main` Thread we bock the
+6. Typically Spring Integration application is `async`, hence to avoid early exit from the `main` Thread we block the
 `main` method until some end-user interaction through the command line.
 
-7. `@MessagingGateway` - the annotation to mark a business interface that it will be as a `gateway` between
+7. `@MessagingGateway` - the annotation to mark a business interface to make it as a `gateway` between
 end-application and integration layer. It is an analogue of `<gateway>` component from Spring Integration XML
 configuration. The Spring Integration creates a `Proxy` for this interface and populates it as a bean in the
 application context. The purpose of this `Proxy` to wrap parameters to the `Message<?>` object and send it to the
@@ -163,7 +163,7 @@ flow, but don't wait reply.
 10. Two counters to gather the information how our cafe works with drinks.
 
 11. The `default` `poller` bean. It is a analogue of `<poller default="true">` component from Spring Integration XML
-configuration. Requires for endpoints which `inputChannel` is `PollableChannel`. In our case it is necessary for for
+configuration. Requires for endpoints which `inputChannel` is `PollableChannel`. In our case it is necessary for
 two Cafe `queues` - hot and iced (see below #18). Here we use the `Pollers` factory from DSL project to get a gain of
 method-chain fluent API. Note, the `Pollers` can be used directly from the `IntegrationFlow` definition, when we are
 interested in specific `poller` for concrete endpoint.
@@ -201,7 +201,7 @@ specific `MessageChannel` implementation from its `Channels` factory and configu
 channel here is `ExecutorChannel` to allow to distribute messages from `splitter` to separate `Thread`s, to process
 them in parallel in the downstream flow.
 
-16. The next EIP-method in our scenario is `.route()`, to sever `hot/iced` to different Cafe "divisions". We again
+16. The next EIP-method in our scenario is `.route()`, to sever `hot/iced` to different Cafe kitchens. We again
 use here the method reference feature to get the `routingKey` from incoming message. The second Lambda parameter
 represents a `router mapping` - something similar to `<mapping>` sub-element for the `<router>` component from
 Spring Integration XML configuration. However we are here with Java and can go a bit further with its Lambda support!
@@ -219,11 +219,11 @@ EIP-method afterwards.
 18. As we already know Lambda definition for `IntegrationFlow` starts from `[FLOW_BEAN_NAME].input` `DirectChannel`,
 so it may be a question "how does it work here if we specify `.channel()` again?". The DSL takes care of such a case
 and wires those two channels with `BridgeHandler` and endpoint for that one. In our sample we use here restricted
-`QueueChannel` to reflect the Cafe kitchen busy state from real life. And here it is place where we need that `global
- poller` for the next endpoint which is listening on this channel.
+`QueueChannel` to reflect the Cafe kitchen busy state from the real life. And here it is a place where we need that
+`global poller` for the next endpoint which is listening on this channel.
 
-19. The `.publishSubscribeChannel()` EIP-method is a variant for the `.channel()` for the
-`MessageChannels.publishSubscribe()`, but with the `.subscribe()` option when can specify subflow as subscriber to
+19. The `.publishSubscribeChannel()` EIP-method is a variant of the `.channel()` for the
+`MessageChannels.publishSubscribe()`, but with the `.subscribe()` option when we can specify subflow as subscriber to
 the channel. Right, subflow one more time! So, subflows can be specified to any depth. Independently of presence
 `.subscribe()` subflows, the next endpoint in the parent flow is also subscriber to this `.publishSubscribeChannel()`.
 Since we are here in the `.route()` subflow already the last subscriber is implicit `BridgeHandler` which just pops the
@@ -252,13 +252,13 @@ use here one more subflow because `.handle()` of previous one is `one-way` with 
 `MessageHandler`. That's why to go ahead with process of our whole flow we have several subscribers: some of subflows
 finish after their work and don't return anything to the parent flow.
 
-23. The `transformer` in the current subscriber subflow to convert the `OrderItem` to the friendly STDOUT message for
-the next `.handle. Here we get gain with generics as well as with the Lambda expression. On the background it is a
+23. The `transformer` in the current subscriber subflow is to convert the `OrderItem` to the friendly STDOUT message for
+the next `.handle`. Here we get gain with generics as well as with the Lambda expression. On the background it is a
 `GenericTransformer` functional interface.
 
 24. The `.handle()` here just demonstrate how to use Lambda expression to print message `payload` to the STDOUT.
-It is a signal that our drink is ready. And after that the one more subscriber to the `PublishSubscribeChannel` just
-shifts message with `OrderItem` to the `.transform()` in the main flow.
+It is a signal that our drink is ready. And after that the one more (implicit) subscriber to the
+`PublishSubscribeChannel` just shifts message with `OrderItem` to the `.transform()` in the main flow.
 
 25. The `.subFlowMapping()` for the `hot` drinks. Actually it is similar to the previous `iced` drinks subflow, but
 with specific `hot` business logic.
@@ -266,10 +266,10 @@ with specific `hot` business logic.
 26. The `sleepUninterruptibly` for `hot` drinks. Right, we need more time to boil the water!
 
 27. The main `OrderItem` to `Drink` `transformer`, which is performed when the `.route()` subflow returns its result
-after Cafe kitchen subscribers finish preparing the drink.
+after Cafe kitchen subscribers have finished preparing the drink.
 
-28. The `.aggregate()` EIP-method provides similar options to configure `AggregatingMessageHandler` and its endpoint
-as we can do that with `<aggregator>` component from Spring Integration XML configuration. Of course, with Java DSL
+28. The `.aggregate()` EIP-method provides similar options to configure `AggregatingMessageHandler` and its endpoint,
+like we can do that with `<aggregator>` component from Spring Integration XML configuration. Of course, with Java DSL
 we have more power to configure aggregator just in place, without any other extra beans. And Lambdas come to the rescue!
 From Cafe business logic perspective we compose the `Delivery` for the initial `Order`, since we `.split()` the last
 one to the `OrderItem`s from the beginning.
@@ -278,8 +278,8 @@ one to the `OrderItem`s from the beginning.
 group. It's an analogue of `ref`/`method` from `<aggregator>` component or the `@Aggregator` annotation on POJO method.
 Our goal here to compose a `Delivery` for all `Drink`s.
 
-30. As we use here the Java 8 `Stream` feature for `Collection`. We iterate over messages from `MessageGroup` and
-convert (`map`) each of them to it `Drink` `payload`. The result of the `Stream` (`.collect()`) is passed to the
+30. As you see we use here the Java 8 `Stream` feature for `Collection`. We iterate over messages from `MessageGroup`
+ and convert (`map`) each of them to its `Drink` `payload`. The result of the `Stream` (`.collect()`) is passed to the
 `Delivery` constructor. The `Message` with that payload is sent to the next endpoint in our Cafe scenario.
 
 31. The `.correlationStrategy()` Lambda demonstrates how we can customize an aggregator behaviour. Of course, we can
@@ -307,5 +307,5 @@ factory, the `IntegrationComponentSpec` hierarchy, the `NamespaceFactories`, how
 [Reference Manual](https://github.com/spring-projects/spring-integration-java-dsl/wiki/Spring-Integration-Java-DSL-Reference)
 for more information.
 
-At least this line-by-line tutorial should show you Spring Integration Java DSL basic and its seamless fusion between
+At least this line-by-line tutorial should show you Spring Integration Java DSL basics and its seamless fusion between
 Spring Framework Java & Annotation configuration, Spring Integration foundation and Java 8 Lambda support!
