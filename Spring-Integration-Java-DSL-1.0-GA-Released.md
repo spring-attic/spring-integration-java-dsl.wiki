@@ -7,7 +7,7 @@ or download a
 [distribution archive](http://repo.spring.io/milestone/org/springframework/integration/spring-integration-java-dsl/1.0.0.RELEASE),
 to give it a spin.
 
-See the project [home page](https://github.com/spring-projects/spring-integration-extensions/wiki/Spring-Integration-Java-DSL-Reference)
+See the project [home page](https://github.com/spring-projects/spring-integration-java-dsl/wiki/Spring-Integration-Java-DSL-Reference)
 for more information.
 
 First of all, we are glad to share with you that on Nov 12, 2014, [DZone research](http://dzone.com/research/guide-to-enterprise-integration)
@@ -51,6 +51,6 @@ Just after this announcement I'm going to publish some `DSL Tutorial` to revise 
 
 As always, we look forward to your comments and feedback ([StackOverflow](http://stackoverflow.com) 
 (`spring-integration` tag), [Spring JIRA](https://jira.spring.io/browse/INTEXT), 
-[GitHub](https://github.com/spring-projects/spring-integration-extensions/issues)) and we very much welcome 
+[GitHub](https://github.com/spring-projects/spring-integration-java-dsl/issues)) and we very much welcome 
 [contributions](https://github.com/spring-projects/spring-integration/blob/master/CONTRIBUTING.md)!
 
