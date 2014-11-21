@@ -13,7 +13,7 @@ for more information.
 First of all, we are glad to share with you that on Nov 12, 2014, [DZone research](http://dzone.com/research/guide-to-enterprise-integration)
 recognized Spring Integration as the leader in the ESB / Integration framework space, leading with 42% marketshare,
 in a publication of their recent survey results.
-And the report is the most popular DZone Guide inn November, with more than 12 000 downloads already! Don't miss it: very
+And the report is the most popular DZone Guide in November, with more than 12 000 downloads already! Don't miss it: very
 exciting. We hope the release of the Spring Integration Java DSL adds more excitement!.
 
 Many thanks to all contributors, including several who are new to the community.
