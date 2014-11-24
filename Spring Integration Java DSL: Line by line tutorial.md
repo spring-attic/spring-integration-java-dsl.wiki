@@ -1,3 +1,4 @@
+<head>
 <style type="text/css">
  pre {
     counter-reset: line-numbering;
@@ -46,6 +47,7 @@ pre a:only-of-type::before {
   padding: 10px;
 }
 </style>
+</head>
 
 Dear Spring Community!
 
