@@ -1,13 +1,6 @@
 Dear Spring Community!
 
-We recently released
-[Spring Integration 4.1.GA](https://spring.io/blog/2014/11/11/spring-integration-and-amqp-releases-available),
-before that there had been an announcement for the
-[Spring Integration Java DSL 1.0 RC1](https://spring.io/blog/2014/10/31/spring-integration-java-dsl-1-0-rc1-released),
-so it's not a secret that the GA release for the Spring Integration Java DSL should be soon.
-Yes, our plans are for the current week.
-
-However before that I want to introduce Spring Integration Java DSL to you as line by line tutorial based on some
+Just after [Spring Integration Java DSL 1.0 GA](https://spring.io/blog/2014/11/24/spring-integration-java-dsl-1-0-ga-released) release announcement I want to introduce Spring Integration Java DSL to you as line by line tutorial based on some
 classical integration sample -
 [Cafe Demo](https://github.com/spring-projects/spring-integration-samples/tree/master/dsl/cafe-dsl).
 We describe here the [Spring Boot](http://projects.spring.io/spring-boot/) support,
