@@ -24,7 +24,8 @@ The source code for our application is placed only in the single class and here 
 
 ````java
 @SpringBootApplication               
-````[1](#line1)
+````
+[1](#line1)
 ````java
 @IntegrationComponentScan            // 2
 public class Application {
