@@ -23,7 +23,7 @@ They all are mentioned in the integration scenario, but we won't analyze them he
 The source code for our application is placed only in a single class; significant lines are annotated with a number
 corresponding to the comments, which follow:
 
-````java
+~~~java
 @SpringBootApplication               // 1
 @IntegrationComponentScan            // 2
 public class Application {
@@ -111,7 +111,7 @@ public class Application {
   }
 
 }
-````
+~~~
 
 Examining the code line by line...
 
