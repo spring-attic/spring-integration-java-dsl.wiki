@@ -11,6 +11,79 @@ feature and pay tribute to Java 8 [Lambda](https://docs.oracle.com/javase/tutori
 support which was an inspiration for the DSL style. Of course, it is all backed by the
 [Spring Integration Core](http://projects.spring.io/spring-integration/) project.
 
+
+But, before we launch into the description of the Cafe demonstration app here's a shorter example just to get started...
+
+~~~java
+@Configuration
+@EnableAutoConfiguration
+@IntegrationComponentScan
+public class Start {
+
+	public static void main(String[] args) throws InterruptedException {
+		ConfigurableApplicationContext ctx = SpringApplication.run(Start.class, args);
+
+		List<String> strings = Arrays.asList("foo", "bar");
+		System.out.println(ctx.getBean(Upcase.class).upcase(strings));
+
+		ctx.close();
+	}
+
+	@MessagingGateway
+	public interface Upcase {
+
+		@Gateway(requestChannel = "upcase.input")
+		Collection<String> upcase(Collection<String> strings);
+
+	}
+
+	@Bean
+	public IntegrationFlow upcase() {
+		return f -> f
+				.split()                                         // 1
+				.<String, String>transform(String::toUpperCase)  // 2
+				.aggregate();                                    // 3
+	}
+
+}
+~~~
+
+We will leave the description of the infrastructure (annotations etc) to the main cafe flow description. Here, we want you
+to concentrate on the last `@Bean`, the `IntegrationFlow` as well as the gateway method which sends messages to that flow.
+
+In the `main` method we send a collection of strings to the gateway and print the results to STDOUT. The flow first splits the collection into individual
+`String`s (1); each string is then transformed to upper case (2) and finally we re-aggregate them back into a collection (3)
+Since that's the end of the flow, the framework returns the result of the aggregation back to the gateway and the new
+payload becomes the return value from the gateway method.
+
+The equivalent XML configuration might be...
+
+~~~xml
+<int:gateway service interface="foo.Upcase" default-request-channel="upcase.input">
+
+<int:splitter input-channel="upcase.input" output-channel="transform"/>
+
+<int:transformer expression="payload.toUpperCase()"
+    input-channel="transform"
+	output-channel="aggregate" />
+
+<int:aggregator input-channle="aggregate" />
+~~~
+
+or...
+
+~~~xml
+<int:gateway service interface="foo.Upcase" default-request-channel="upcase.input">
+
+<int:chain input-channel="upcase.input">
+    <int:splitter />
+	<int:transformer expression="payload.toUpperCase()" />
+	<int:aggregator />
+</int:chain>
+~~~
+
+##Cafe Demo
+
 The purpose of the `Cafe Demo` application is to demonstrate how Enterprise Integration Patterns
 (EIP) can be used to reflect the `order-delivery`
 scenario in a real life cafe. With this application, we handle several drink orders - hot and iced.
@@ -264,7 +337,7 @@ Since our integration flow accepts message through the `orders.input` channel, w
 ```
 .channel(c -> c.executor(Executors.newCachedThreadPool()))
 ``` 
-The `.channel()` EIP-method allows the soecification of concrete `MessageChannel`s between endpoints, as it is done via
+The `.channel()` EIP-method allows the specification of concrete `MessageChannel`s between endpoints, as it is done via
 `output-channel`/`input-channel` attributes pair with Spring Integration XML configuration. By default, endpoints in the
 DSL integration flow definition are wired with `DirectChannel`s, which get the bean names based on the `IntegrationFlow`
 bean name and `index` in the flow chain. In this case we use another `Lambda` expression, which selects a
@@ -343,8 +416,8 @@ avoid using a `try...catch` block within the Lambda expression, although you can
 be multi-line. Or you can move that code to a separate method and use it here as `method reference`.
 
 Since we don't
-use any `Executor` on the `.publishSubscribeChannel()` all subscribers will be be performed one by one by the current
-Thread, in our case it is one of `TaskScheduler`'s Threads from `poller` on the previous `QueueChannel`. That's why
+use any `Executor` on the `.publishSubscribeChannel()` all subscribers will be be performed sequentially on the same
+Thread; in our case it is one of `TaskScheduler`'s Threads from `poller` on the previous `QueueChannel`. That's why
 this `sleep` blocks all downstream process and allows to demonstrate the `busy state` for that restricted to 10
 `QueueChannel`.
 
