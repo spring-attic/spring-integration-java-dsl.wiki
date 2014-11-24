@@ -42,6 +42,8 @@ My [gist](https://gist.github.com/artembilan/9bd32f5e899ef293b6c2) to demonstrat
 Don't miss the [si4demo](https://github.com/spring-projects/spring-integration-samples/tree/master/dsl/si4demo) to
 see the evolution of Spring Integration including the Java DSL, as shown at the 2014 SpringOne/2GX Conference. (Video should be available soon).
 
+Especial thanks to Biju Kunjummen who has done some nice articles on DZone to introduce Spring Integration Java DSL: http://java.dzone.com/articles/spring-integration-java-dsl, http://java.dzone.com/articles/spring-integration-java-dsl-0.
+
 And of course, with the latest [Spring XD](https://spring.io/blog/2014/11/19/spring-xd-1-1-m1-and-1-0-2-released), we
 can build Modules based on `@Configuration` including Spring Integration Java DSL `IntegrationFlow` definitions.
 
