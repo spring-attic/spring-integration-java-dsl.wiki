@@ -23,98 +23,99 @@ They all are mentioned in the integration scenario, but we won't analyze them he
 The source code for our application is placed only in a single class; significant lines are annotated with a number
 corresponding to the comments, which follow:
 
-<pre>@<span class="pl-stj">SpringBootApplication</span>               <span class="pl-c">// <a href="#line1"/>1</a></span>
-@<span class="pl-stj">IntegrationComponentScan</span>            <span class="pl-c">// 2</span>
-<span class="pl-s">public</span> <span class="pl-s">class</span> <span class="pl-en">Application</span> {
+````java
+@SpringBootApplication               // 1
+@IntegrationComponentScan            // 2
+public class Application {
 
-  <span class="pl-s">public</span> <span class="pl-s">static</span> <span class="pl-st">void</span> <span class="pl-en">main</span>(<span class="pl-st">String</span>[] <span class="pl-v">args</span>) <span class="pl-s">throws</span> <span class="pl-stj">Exception</span> {
-    <span class="pl-stj">ConfigurableApplicationContext</span> ctx <span class="pl-k">=</span>
-                  <span class="pl-stj">SpringApplication</span><span class="pl-k">.</span>run(<span class="pl-stj">Application</span><span class="pl-k">.</span>class, args);<span class="pl-c">// 3</span>
+  public static void main(String[] args) throws Exception {
+  	ConfigurableApplicationContext ctx =
+  	              SpringApplication.run(Application.class, args);// 3
 
-    <span class="pl-stj">Cafe</span> cafe <span class="pl-k">=</span> ctx<span class="pl-k">.</span>getBean(<span class="pl-stj">Cafe</span><span class="pl-k">.</span>class);                         <span class="pl-c">// 4</span>
-    <span class="pl-k">for</span> (<span class="pl-st">int</span> i <span class="pl-k">=</span> <span class="pl-c1">1</span>; i <span class="pl-k">&lt;=</span> <span class="pl-c1">100</span>; i<span class="pl-k">++</span>) {                             <span class="pl-c">// 5</span>
-       <span class="pl-stj">Order</span> order <span class="pl-k">=</span> <span class="pl-k">new</span> <span class="pl-stj">Order</span>(i);
-       order<span class="pl-k">.</span>addItem(<span class="pl-stj">DrinkType</span><span class="pl-c1"><span class="pl-k">.</span>LATTE</span>, <span class="pl-c1">2</span>, <span class="pl-c1">false</span>); <span class="pl-c">//hot</span>
-       order<span class="pl-k">.</span>addItem(<span class="pl-stj">DrinkType</span><span class="pl-c1"><span class="pl-k">.</span>MOCHA</span>, <span class="pl-c1">3</span>, <span class="pl-c1">true</span>);  <span class="pl-c">//iced</span>
-       cafe<span class="pl-k">.</span>placeOrder(order);
-    }
+  	Cafe cafe = ctx.getBean(Cafe.class);                         // 4
+  	for (int i = 1; i <= 100; i++) {                             // 5
+       Order order = new Order(i);
+       order.addItem(DrinkType.LATTE, 2, false); //hot
+       order.addItem(DrinkType.MOCHA, 3, true);  //iced
+       cafe.placeOrder(order);
+  	}
 
-    <span class="pl-stj">System</span><span class="pl-k">.</span>out<span class="pl-k">.</span>println(<span class="pl-s1"><span class="pl-pds">"</span>Hit 'Enter' to terminate<span class="pl-pds">"</span></span>);              <span class="pl-c">// 6</span>
-    <span class="pl-stj">System</span><span class="pl-k">.</span>in<span class="pl-k">.</span>read();
-    ctx<span class="pl-k">.</span>close();
+  	System.out.println("Hit 'Enter' to terminate");              // 6
+  	System.in.read();
+  	ctx.close();
   }
 
-  <span class="pl-st">@MessagingGateway</span>                                              <span class="pl-c">// 7</span>
-  <span class="pl-s">public</span> <span class="pl-s">interface</span> <span class="pl-en">Cafe</span> {
+  @MessagingGateway                                              // 7
+  public interface Cafe {
 
-    <span class="pl-st">@Gateway</span>(<span class="pl-c1">requestChannel</span> <span class="pl-k">=</span> <span class="pl-s1"><span class="pl-pds">"</span>orders.input<span class="pl-pds">"</span></span>)                    <span class="pl-c">// 8</span>
-    <span class="pl-st">void</span> <span class="pl-en">placeOrder</span>(<span class="pl-stj">Order</span> <span class="pl-v">order</span>);                                <span class="pl-c">// 9</span>
+  	@Gateway(requestChannel = "orders.input")                    // 8
+  	void placeOrder(Order order);                                // 9
 
   }
 
-  <span class="pl-s">private</span> <span class="pl-stj">AtomicInteger</span> hotDrinkCounter <span class="pl-k">=</span> <span class="pl-k">new</span> <span class="pl-stj">AtomicInteger</span>();
+  private AtomicInteger hotDrinkCounter = new AtomicInteger();
 
-  <span class="pl-s">private</span> <span class="pl-stj">AtomicInteger</span> coldDrinkCounter <span class="pl-k">=</span> <span class="pl-k">new</span> <span class="pl-stj">AtomicInteger</span>();  <span class="pl-c">// 10</span>
+  private AtomicInteger coldDrinkCounter = new AtomicInteger();  // 10
 
-  <span class="pl-st">@Bean</span>(<span class="pl-c1">name</span> <span class="pl-k">=</span> <span class="pl-stj">PollerMetadata</span><span class="pl-c1"><span class="pl-k">.</span>DEFAULT_POLLER</span>)
-  <span class="pl-s">public</span> <span class="pl-stj">PollerMetadata</span> <span class="pl-en">poller</span>() {                               <span class="pl-c">// 11</span>
-    <span class="pl-k">return</span> <span class="pl-stj">Pollers</span><span class="pl-k">.</span>fixedDelay(<span class="pl-c1">1000</span>)<span class="pl-k">.</span>get();
+  @Bean(name = PollerMetadata.DEFAULT_POLLER)
+  public PollerMetadata poller() {                               // 11
+  	return Pollers.fixedDelay(1000).get();
   }
 
-  <span class="pl-st">@Bean</span>
-  <span class="pl-s">public</span> <span class="pl-stj">IntegrationFlow</span> <span class="pl-en">orders</span>() {                             <span class="pl-c">// 12</span>
-    <span class="pl-k">return</span> f <span class="pl-k">-</span><span class="pl-k">&gt;</span> f                                               <span class="pl-c">// 13</span>
-      .split(<span class="pl-stj">Order</span><span class="pl-k">.</span>class, <span class="pl-stj">Order</span><span class="pl-k">::</span>getItems)                      <span class="pl-c">// 14</span>
-      .channel(c <span class="pl-k">-</span><span class="pl-k">&gt;</span> c<span class="pl-k">.</span>executor(<span class="pl-stj">Executors</span><span class="pl-k">.</span>newCachedThreadPool()))<span class="pl-c">// 15</span>
-      <span class="pl-c1">.</span><span class="pl-k">&lt;</span><span class="pl-stj">OrderItem</span>, <span class="pl-stj">Boolean</span><span class="pl-k">&gt;</span>route(<span class="pl-stj">OrderItem</span><span class="pl-k">::</span>isIced, mapping <span class="pl-k">-</span><span class="pl-k">&gt;</span> mapping <span class="pl-c">// 16</span>
-        .subFlowMapping(<span class="pl-s1"><span class="pl-pds">"</span>true<span class="pl-pds">"</span></span>, sf <span class="pl-k">-</span><span class="pl-k">&gt;</span> sf                        <span class="pl-c">// 17</span>
-          .channel(c <span class="pl-k">-</span><span class="pl-k">&gt;</span> c<span class="pl-k">.</span>queue(<span class="pl-c1">10</span>))                            <span class="pl-c">// 18</span>
-          .publishSubscribeChannel(c <span class="pl-k">-</span><span class="pl-k">&gt;</span> c                       <span class="pl-c">// 19</span>
-            .subscribe(s <span class="pl-k">-</span><span class="pl-k">&gt;</span>                                     <span class="pl-c">// 20</span>
-              s<span class="pl-k">.</span>handle(m <span class="pl-k">-</span><span class="pl-k">&gt;</span> sleepUninterruptibly(<span class="pl-c1">1</span>, <span class="pl-stj">TimeUnit</span><span class="pl-c1"><span class="pl-k">.</span>SECONDS</span>)))<span class="pl-c">// 21</span>
-            .subscribe(sub <span class="pl-k">-</span><span class="pl-k">&gt;</span> sub                               <span class="pl-c">// 22</span>
-              <span class="pl-c1">.</span><span class="pl-k">&lt;</span><span class="pl-stj">OrderItem</span>, <span class="pl-stj">String</span><span class="pl-k">&gt;</span>transform(item <span class="pl-k">-</span><span class="pl-k">&gt;</span>
-                <span class="pl-stj">Thread</span><span class="pl-k">.</span>currentThread()<span class="pl-k">.</span>getName()
-                  <span class="pl-k">+</span> <span class="pl-s1"><span class="pl-pds">"</span> prepared cold drink #<span class="pl-pds">"</span></span>
-                  <span class="pl-k">+</span> <span class="pl-v">this</span><span class="pl-k">.</span>coldDrinkCounter<span class="pl-k">.</span>incrementAndGet()
-                  <span class="pl-k">+</span> <span class="pl-s1"><span class="pl-pds">"</span> for order #<span class="pl-pds">"</span></span> <span class="pl-k">+</span> item<span class="pl-k">.</span>getOrderNumber()
-                  <span class="pl-k">+</span> <span class="pl-s1"><span class="pl-pds">"</span>: <span class="pl-pds">"</span></span> <span class="pl-k">+</span> item)                                 <span class="pl-c">// 23</span>
-              .handle(m <span class="pl-k">-</span><span class="pl-k">&gt;</span> <span class="pl-stj">System</span><span class="pl-k">.</span>out<span class="pl-k">.</span>println(m<span class="pl-k">.</span>getPayload())))))<span class="pl-c">// 24</span>
-        .subFlowMapping(<span class="pl-s1"><span class="pl-pds">"</span>false<span class="pl-pds">"</span></span>, sf <span class="pl-k">-</span><span class="pl-k">&gt;</span> sf                        <span class="pl-c">// 25</span>
-          .channel(c <span class="pl-k">-</span><span class="pl-k">&gt;</span> c<span class="pl-k">.</span>queue(<span class="pl-c1">10</span>))
-          .publishSubscribeChannel(c <span class="pl-k">-</span><span class="pl-k">&gt;</span> c
-            .subscribe(s <span class="pl-k">-</span><span class="pl-k">&gt;</span>
-              s<span class="pl-k">.</span>handle(m <span class="pl-k">-</span><span class="pl-k">&gt;</span> sleepUninterruptibly(<span class="pl-c1">5</span>, <span class="pl-stj">TimeUnit</span><span class="pl-c1"><span class="pl-k">.</span>SECONDS</span>)))<span class="pl-c">// 26</span>
-            .subscribe(sub <span class="pl-k">-</span><span class="pl-k">&gt;</span> sub
-              <span class="pl-c1">.</span><span class="pl-k">&lt;</span><span class="pl-stj">OrderItem</span>, <span class="pl-stj">String</span><span class="pl-k">&gt;</span>transform(item <span class="pl-k">-</span><span class="pl-k">&gt;</span>
-                <span class="pl-stj">Thread</span><span class="pl-k">.</span>currentThread()<span class="pl-k">.</span>getName()
-                  <span class="pl-k">+</span> <span class="pl-s1"><span class="pl-pds">"</span> prepared hot drink #<span class="pl-pds">"</span></span>
-                  <span class="pl-k">+</span> <span class="pl-v">this</span><span class="pl-k">.</span>hotDrinkCounter<span class="pl-k">.</span>incrementAndGet()
-                  <span class="pl-k">+</span> <span class="pl-s1"><span class="pl-pds">"</span> for order #<span class="pl-pds">"</span></span> <span class="pl-k">+</span> item<span class="pl-k">.</span>getOrderNumber()
-                  <span class="pl-k">+</span> <span class="pl-s1"><span class="pl-pds">"</span>: <span class="pl-pds">"</span></span> <span class="pl-k">+</span> item)
-              .handle(m <span class="pl-k">-</span><span class="pl-k">&gt;</span> <span class="pl-stj">System</span><span class="pl-k">.</span>out<span class="pl-k">.</span>println(m<span class="pl-k">.</span>getPayload()))))))
-      <span class="pl-c1">.</span><span class="pl-k">&lt;</span><span class="pl-stj">OrderItem</span>, <span class="pl-stj">Drink</span><span class="pl-k">&gt;</span>transform(orderItem <span class="pl-k">-</span><span class="pl-k">&gt;</span>
-        <span class="pl-k">new</span> <span class="pl-stj">Drink</span>(orderItem<span class="pl-k">.</span>getOrderNumber(),
-          orderItem<span class="pl-k">.</span>getDrinkType(),
-          orderItem<span class="pl-k">.</span>isIced(),
-          orderItem<span class="pl-k">.</span>getShots()))                                <span class="pl-c">// 27</span>
-      .aggregate(aggregator <span class="pl-k">-</span><span class="pl-k">&gt;</span> aggregator                       <span class="pl-c">// 28</span>
-        .outputProcessor(group <span class="pl-k">-</span><span class="pl-k">&gt;</span>                               <span class="pl-c">// 29</span>
-          <span class="pl-k">new</span> <span class="pl-stj">Delivery</span>(group<span class="pl-k">.</span>getMessages()
-            .stream()
-            .map(message <span class="pl-k">-</span><span class="pl-k">&gt;</span> (<span class="pl-stj">Drink</span>) message<span class="pl-k">.</span>getPayload())
-            .collect(<span class="pl-stj">Collectors</span><span class="pl-k">.</span>toList())))                     <span class="pl-c">// 30</span>
-        .correlationStrategy(m <span class="pl-k">-</span><span class="pl-k">&gt;</span>
-          ((<span class="pl-stj">Drink</span>) m<span class="pl-k">.</span>getPayload())<span class="pl-k">.</span>getOrderNumber()), <span class="pl-c1">null</span>)     <span class="pl-c">// 31</span>
-      .handle(<span class="pl-stj">CharacterStreamWritingMessageHandler</span><span class="pl-k">.</span>stdout());   <span class="pl-c">// 32</span>
+  @Bean
+  public IntegrationFlow orders() {                             // 12
+  	return f -> f                                               // 13
+  	  .split(Order.class, Order::getItems)                      // 14
+  	  .channel(c -> c.executor(Executors.newCachedThreadPool()))// 15
+  	  .<OrderItem, Boolean>route(OrderItem::isIced, mapping -> mapping // 16
+  	    .subFlowMapping("true", sf -> sf                        // 17
+  	      .channel(c -> c.queue(10))                            // 18
+  	      .publishSubscribeChannel(c -> c                       // 19
+  	        .subscribe(s ->                                     // 20
+  	          s.handle(m -> sleepUninterruptibly(1, TimeUnit.SECONDS)))// 21
+  	        .subscribe(sub -> sub                               // 22
+  	          .<OrderItem, String>transform(item ->
+  	            Thread.currentThread().getName()
+  	              + " prepared cold drink #"
+  	              + this.coldDrinkCounter.incrementAndGet()
+  	              + " for order #" + item.getOrderNumber()
+  	              + ": " + item)                                 // 23
+  	          .handle(m -> System.out.println(m.getPayload())))))// 24
+  	    .subFlowMapping("false", sf -> sf                        // 25
+  	      .channel(c -> c.queue(10))
+  	      .publishSubscribeChannel(c -> c
+  	        .subscribe(s ->
+  	          s.handle(m -> sleepUninterruptibly(5, TimeUnit.SECONDS)))// 26
+  	        .subscribe(sub -> sub
+  	          .<OrderItem, String>transform(item ->
+  	            Thread.currentThread().getName()
+  	              + " prepared hot drink #"
+  	              + this.hotDrinkCounter.incrementAndGet()
+  	              + " for order #" + item.getOrderNumber()
+  	              + ": " + item)
+  	          .handle(m -> System.out.println(m.getPayload()))))))
+  	  .<OrderItem, Drink>transform(orderItem ->
+  	    new Drink(orderItem.getOrderNumber(),
+  	      orderItem.getDrinkType(),
+  	      orderItem.isIced(),
+  	      orderItem.getShots()))                                // 27
+  	  .aggregate(aggregator -> aggregator                       // 28
+  	    .outputProcessor(group ->                               // 29
+  	      new Delivery(group.getMessages()
+  	        .stream()
+  	        .map(message -> (Drink) message.getPayload())
+  	        .collect(Collectors.toList())))                     // 30
+  	    .correlationStrategy(m ->
+  	      ((Drink) m.getPayload()).getOrderNumber()), null)     // 31
+  	  .handle(CharacterStreamWritingMessageHandler.stdout());   // 32
   }
 
-}</pre>
+}
+````
 
 Examining the code line by line...
 
-<a name="line1"/>
-[1](#code1). `@SpringBootApplication` - the new meta-annotation from Spring Boot 1.2. Includes `@Configuration` and
+1. `@SpringBootApplication` - the new meta-annotation from Spring Boot 1.2. Includes `@Configuration` and
 `@EnableAutoConfiguration`. Since we are in the Spring Integration application and Spring Boot has auto-configuration
 for it, the `@EnableIntegration` comes into effect to initialize Spring Integration infrastructure including an
 environment for Java DSL - `DslIntegrationConfigurationInitializer`, which is picked up by
