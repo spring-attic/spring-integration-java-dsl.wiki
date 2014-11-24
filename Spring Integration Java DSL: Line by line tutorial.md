@@ -23,10 +23,7 @@ simple to pay attention to them.
 The source code for our application is placed only in the single class and here it is:
 
 ````java
-@SpringBootApplication               
-````
-[1](#line1)
-````java
+@SpringBootApplication               // [1](#line1)
 @IntegrationComponentScan            // 2
 public class Application {
 
