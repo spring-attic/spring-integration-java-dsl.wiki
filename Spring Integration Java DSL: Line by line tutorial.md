@@ -1,26 +1,27 @@
 Dear Spring Community!
 
-Just after [Spring Integration Java DSL 1.0 GA](https://spring.io/blog/2014/11/24/spring-integration-java-dsl-1-0-ga-released) release announcement I want to introduce Spring Integration Java DSL to you as line by line tutorial based on some
-classical integration sample -
-[Cafe Demo](https://github.com/spring-projects/spring-integration-samples/tree/master/dsl/cafe-dsl).
-We describe here the [Spring Boot](http://projects.spring.io/spring-boot/) support,
+Just after the [Spring Integration Java DSL 1.0 GA](https://spring.io/blog/2014/11/24/spring-integration-java-dsl-1-0-ga-released) release announcement I want to introduce the Spring Integration Java DSL to you as a line by line tutorial based on the
+classic
+[Cafe Demo](https://github.com/spring-projects/spring-integration-samples/tree/master/dsl/cafe-dsl) integration sample.
+We describe here [Spring Boot](http://projects.spring.io/spring-boot/) support,
 Spring Framework [Java and Annotation](http://docs.spring.io/spring/docs/current/spring-framework-reference/htmlsingle/#beans-java)
 configuration,
 the [`IntegrationFlow`](https://github.com/spring-projects/spring-integration-java-dsl/blob/master/src/main/java/org/springframework/integration/dsl/IntegrationFlow.java)
 feature and pay tribute to Java 8 [Lambda](https://docs.oracle.com/javase/tutorial/java/javaOO/lambdaexpressions.html)
-support which was an inspiration to figure out the DSL style. Of course, the
-[Spring Integration Core](http://projects.spring.io/spring-integration/) won't be behind the corner.
+support which was an inspiration for the DSL style. Of course, it is all backed by the
+[Spring Integration Core](http://projects.spring.io/spring-integration/) project.
 
-The purpose of `Cafe Demo` application to demonstrate how EIP can be used to reflect the `order-delivery`
-scenario in a cafe from the real life. With this application we do several drink orders - hot and iced.
-After run the application we can see in the standard output (`System.out.println`) how cold drinks are prepared quicker
-than hot. However the delivery for the whole order is postponed until hot drink will be ready.
+The purpose of the `Cafe Demo` application is to demonstrate how Enterprise Integration Patterns
+(EIP) can be used to reflect the `order-delivery`
+scenario in a real life cafe. With this application, we handle several drink orders - hot and iced.
+After running the application we can see in the standard output (`System.out.println`) how cold drinks are prepared quicker
+than hot. However the delivery for the whole order is postponed until the hot drink is ready.
 
 To reflect the domain model we have several classes: `Order`, `OrderItem`, `Drink` and `Delivery`.
-They all are mentioned in the integration scenario, but we won't analyze them here, because they are enough
-simple to pay attention to them.
+They all are mentioned in the integration scenario, but we won't analyze them here, because they are simple enough.
 
-The source code for our application is placed only in the single class and here it is:
+The source code for our application is placed only in a single class; significant lines are annotated with a number
+corresponding to the comments, which follow:
 
 ````java
 @SpringBootApplication               // [1](#line1)
@@ -112,7 +113,7 @@ public class Application {
 }
 ````
 
-Well, let's perform surgery on it line by line!
+Examining the code line by line...
 
 <a name="line1"/>
 [1](#code1). `@SpringBootApplication` - the new meta-annotation from Spring Boot 1.2. Includes `@Configuration` and
