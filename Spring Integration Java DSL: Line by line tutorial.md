@@ -23,7 +23,7 @@ simple to pay attention to them.
 The source code for our application is placed only in the single class and here it is:
 
 ````java
-@SpringBootApplication               // 1
+@SpringBootApplication               // <a name="code1"/>[1](#line1)
 @IntegrationComponentScan            // 2
 public class Application {
 
@@ -114,7 +114,8 @@ public class Application {
 
 Well, let's perform surgery on it line by line!
 
-1. `@SpringBootApplication` - the new meta-annotation from Spring Boot 1.2. Includes `@Configuration` and
+<a name="line1"/>
+[1](#code1). `@SpringBootApplication` - the new meta-annotation from Spring Boot 1.2. Includes `@Configuration` and
 `@EnableAutoConfiguration`. Since we are in the Spring Integration application and Spring Boot has auto-configuration
 for it, the `@EnableIntegration` comes into effect to initialize Spring Integration infrastructure including an
 environment for Java DSL - `DslIntegrationConfigurationInitializer`, which is picked up by
