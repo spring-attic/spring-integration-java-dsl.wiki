@@ -20,28 +20,6 @@ Well, the source code for our application is placed only in a single class, whic
 significant lines are annotated with a number corresponding to the comments, which follow:
 
 ````java
-Dear Spring Community!
-
-Recently we published the
-[Spring Integration Java DSL: Line by line tutorial](https://spring.io/blog/2014/11/25/spring-integration-java-dsl-line-by-line-tutorial),
- which has been like some Java 8 Lambda support tutorial. We received several recalls that this is good introduction
- to the Framework, but it scares a bit those users who can't move to the Java 8 and, therefore, aren't familiar
- with `Lambdas` still.
-
-Do not miss those Spring Integration users who want get rid of XML configuration in favor of Java & Annotation
-configuration, we provide this `line-by-line tutorial` to demonstrate that even without `Lambdas` we get a gain
-from Spring Integration Java DSL usage.
-
-We analyse here the same [Cafe Demo](https://github.com/spring-projects/spring-integration-samples/tree/master/dsl/cafe-dsl),
- but pre Java 8 variant for configuration. Many options are the same, so we just copy/paste here their description to
- achieve a complete picture. Since this Spring Integration Java DSL configuration is fully different from the previous
- Java 8 style, it will be useful for all users to get a knowlage how we can achieve the same result with a rich variety
- of options provided by Spring Integration Java DSL.
-
-Well, the source code for our application is placed only in a single class, which is `Boot` application in the end;
-significant lines are annotated with a number corresponding to the comments, which follow:
-
-````java
 @SpringBootApplication                                                   // 1
 @IntegrationComponentScan                                                // 2
 public class Application {
@@ -183,5 +161,4 @@ public class Application {
   }
 
 }
-````
 ````
