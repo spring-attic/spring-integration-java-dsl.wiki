@@ -8,11 +8,7 @@ We analyse here the same [Cafe Demo](https://github.com/spring-projects/spring-i
 
 Well, the source code for our application is placed only in a single class, which is `Boot` application in the end; significant lines are annotated with a number corresponding to the comments, which follow:
 
-<table cellpadding="0" cellspacing="0" border="0">
-   <tr>
-     <td>1</td>
-     <td>
-     ````java
+1 |  ````java
 @SpringBootApplication
 @IntegrationComponentScan
 public class Application {
@@ -94,6 +90,3 @@ public class Application {
 
 }
 ````
-     </td>
-   </tr>
-</table>
