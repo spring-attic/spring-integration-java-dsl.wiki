@@ -2,21 +2,22 @@ Dear Spring Community!
 
 Recently we published the
 [Spring Integration Java DSL: Line by line tutorial](https://spring.io/blog/2014/11/25/spring-integration-java-dsl-line-by-line-tutorial),
- which has been like some Java 8 Lambda support tutorial. We received several recalls that this is good introduction
- to the Framework, but it scares a bit those users who can't move to the Java 8 and, therefore, aren't familiar
- with `Lambdas` still.
+ which uses Java 8 Lambdas extensively. We received some feedback that this is good introduction
+ to the DSL, but a similar tutorial is needed for those users, who can't move to the Java 8 or aren't yet familiar
+ with `Lambdas`, but wish to take advantage
 
-Do not miss those Spring Integration users who want get rid of XML configuration in favor of Java & Annotation
-configuration, we provide this `line-by-line tutorial` to demonstrate that even without `Lambdas` we get a gain
-from Spring Integration Java DSL usage.
+So, to help those Spring Integration users who want to moved from XML configuration to Java & Annotation
+configuration, we provide this `line-by-line tutorial` to demonstrate that, even without `Lambdas`, we gain
+a lot from Spring Integration Java DSL usage. Although, most will agree that the lambda syntax provides for a
+more succinct definition.
 
-We analyse here the same [Cafe Demo](https://github.com/spring-projects/spring-integration-samples/tree/master/dsl/cafe-dsl),
- but pre Java 8 variant for configuration. Many options are the same, so we just copy/paste here their description to
- achieve a complete picture. Since this Spring Integration Java DSL configuration is fully different from the previous
- Java 8 style, it will be useful for all users to get a knowlage how we can achieve the same result with a rich variety
- of options provided by Spring Integration Java DSL.
+We analyse here the same [Cafe Demo](https://github.com/spring-projects/spring-integration-samples/tree/master/dsl/cafe-dsl) sample,
+ but using the pre Java 8 variant for configuration. Many options are the same, so we just copy/paste their description here to
+ achieve a complete picture. Since this Spring Integration Java DSL configuration is quite different to the
+ Java 8 lambda style, it will be useful for all users to get a knowlage how we can achieve the same result with a rich variety
+ of options provided by the Spring Integration Java DSL.
 
-Well, the source code for our application is placed only in a single class, which is `Boot` application in the end;
+The source code for our application is placed in a single class, which is a `Boot` application;
 significant lines are annotated with a number corresponding to the comments, which follow:
 
 ````java
@@ -73,7 +74,7 @@ public class Application {
 	      @Override
 	      public void accept(RouterSpec<ExpressionEvaluatingRouter> spec) {
 	      	spec.channelMapping("true", "iced")
-	      	  .channelMapping("false", "hot");                           // 19
+                .channelMapping("false", "hot");                         // 19
   	      }
 
   	    })
@@ -262,7 +263,7 @@ Two counters to gather the information how our cafe works with drinks.
 @Autowired
 private CafeAggregator cafeAggregator;
 ````
-The POJO for the `Aggregator` logic (see below #33 and #35). Since it is a Spring bean too we can simply inject it even to hte current `@Configuration` and use in any place below, e.g. from `.aggregate()` EIP-method.
+The POJO for the `Aggregator` logic (see #33 and #35 below). Since it is a Spring bean, we can simply inject it even to the current `@Configuration` and use in any place below, e.g. from the `.aggregate()` EIP-method.
 
 <a name="line12"/>
 12.
@@ -288,19 +289,19 @@ The `IntegrationFlow` bean definition. It is the central component of the Spring
 ````java
 return IntegrationFlows.from("orders.input")
 ````
-The `IntegrationFlows` is main `factory` to start the `IntegrationFlow`. It provides a bunch of overloaded `.from()` methods to allow to start a flow from `SourcePollingChannelAdapter` for a `MessageSource<?>` implementation, e.g. `JdbcPollingChannelAdapter`; from `MessageProducer`, e.g. `WebSocketInboundChannelAdapter`; or `MessageChannel`, of course. All ".from()" options have several convenient variants to configure appropriate component for the start of `IntegrationFlow`. Here we use just a channel name, which is converted to the real `DirrectChannel` bean during bean definition phase from parsing of `IntegrationFlow`. In the Java 8 variant we used here `Lambda definition` - and this `MessageChannel` has been implicitly created with the bean name based on the `IntegrationFlow` bean name.
+The `IntegrationFlows` is the main `factory` class to start the `IntegrationFlow`. It provides a number of overloaded `.from()` methods to allow starting a flow from a `SourcePollingChannelAdapter` for a `MessageSource<?>` implementations, e.g. `JdbcPollingChannelAdapter`; from a `MessageProducer`, e.g. `WebSocketInboundChannelAdapter`; or simply a `MessageChannel`. All ".from()" options have several convenient variants to configure the appropriate component for the start of the `IntegrationFlow`. Here we use just a channel name, which is converted to a `DirectChannel` bean definition during bean the definition phase while parsing the `IntegrationFlow`. In the Java 8 variant, we used here a `Lambda definition` - and this `MessageChannel` has been implicitly created with the bean name based on the `IntegrationFlow` bean name.
 
 <a name="line15"/>
 15.
 ````java
 .split("payload.items", (Consumer) null)
 ````
-Since our integration flow accepts message through the `orders.input` channel, we are ready to consume and process them. The first EIP-method in our scenario is `.split()`. We know that the message `payload` from `orders.input` channel is an `Order` domain object, so we can simply use here the Spring Expression (SpEL) to return `Collection<OrderItem>`. So, this performs the `split` EI pattern, when we send each collection entry as a separate message to the next channel. In the background, the `.split()` method registers a `ExpressionEvaluatingSplitter` `MessageHandler` implementation and the `EventDrivenConsumer` for that `MessageHandler`, and  wiring in the `orders.input` channel as the `inputChannel`.
+Since our integration flow accepts message through the `orders.input` channel, we are ready to consume and process them. The first EIP-method in our scenario is `.split()`. We know that the message `payload` from `orders.input` channel is an `Order` domain object, so we can simply use here a Spring (SpEL) Expression to return `Collection<OrderItem>`. So, this performs the `split` EI pattern, and we send each collection entry as a separate message to the next channel. In the background, the `.split()` method registers a `ExpressionEvaluatingSplitter` `MessageHandler` implementation and thane `EventDrivenConsumer` for that `MessageHandler`, wiring in the `orders.input` channel as the `inputChannel`.
 
-The second argument in this line for the `.split()` EIP-method is for the `endpointConfigurer` to
+The second argument for the `.split()` EIP-method is for the `endpointConfigurer` to
 customize options like `autoStartup`, `requiresReply`, `adviceChain` etc. We use here `null` to show that we rely
 on the default options for the endpoint. Many of EIP-methods provide overloaded versions with and without
-`endpointConfigurer`. I see that we missed here the `.split(String expression)` EIP-method without `endpointConfigurer` argument. Will be fixed in the next release :-)!
+`endpointConfigurer`. Currently `.split(String expression)` EIP-method without the `endpointConfigurer` argument is not available; this will be addressed in a future release.
 
 <a name="line16"/>
 16.
@@ -309,10 +310,10 @@ on the default options for the endpoint. Many of EIP-methods provide overloaded 
 ````
 The `.channel()` EIP-method allows the specification of concrete `MessageChannel`s between endpoints, as it is done via
 `output-channel`/`input-channel` attributes pair with Spring Integration XML configuration. By default, endpoints in the
-DSL integration flow definition are wired with `DirectChannel`s, which get the bean names based on the `IntegrationFlow`
-bean name and `index` in the flow chain. In this case we use another `Lambda` expression, which selects a
-specific `MessageChannel` implementation from its `Channels` factory and configures it with the fluent API. The current
-channel here is an `ExecutorChannel`, to allow to distribute messages from the `splitter` to separate `Thread`s, to process
+DSL integration flow definition are wired with `DirectChannel`s, which get bean names based on the `IntegrationFlow`
+bean name and `index` in the flow chain. In this case we select a
+specific `MessageChannel` implementation from the `Channels` factory class; the selected
+channel here is an `ExecutorChannel`, to allow distribution of messages from the `splitter` to separate `Thread`s, to process
 them in parallel in the downstream flow.
 
 <a name="line17"/>
@@ -320,20 +321,20 @@ them in parallel in the downstream flow.
 ````java
 .route("payload.iced",
 ````
-The next EIP-method in our scenario is `.route()`, to send `hot/iced` order items to different Cafe kitchens. We again use here a SpEL to get the `routingKey` from the incoming message. In Java 8 variant we used the the `method-reference` Lambda expression, but for pre Java 8 style it looks better to use SpEL instead of inline interface implementations for functional interfaces.
+The next EIP-method in our scenario is `.route()`, to send `hot/iced` order items to different Cafe kitchens. We again use here a SpEL expression to get the `routingKey` from the incoming message. In the Java 8 variant, we used the a `method-reference` Lambda expression, but for pre Java 8 style we must use SpEL or an inline interface implementation. Many anonymous classes in a flow can make the flow difficult to read so we prefer SpEL in most cases.
 
 <a name="line18"/>
 18.
 ````java
 new Consumer<RouterSpec<ExpressionEvaluatingRouter>>() {
 ````
-The second argument of `.route()` EIP-method is a functional interface `Consumer` to specify `ExpressionEvaluatingRouter` option using `RouterSpec` Builder. Since we don't have any choice with pre Java 8, we just provide here an inline implementation for this interface. From the IDE it's just enough to type `new` and press `space` key - and the prototype implementation will be here!
+The second argument of `.route()` EIP-method is a functional interface `Consumer` to specify `ExpressionEvaluatingRouter` options using a `RouterSpec` Builder. Since we don't have any choice with pre Java 8, we just provide here an inline implementation for this interface.
 
 <a name="line19"/>
 19.
 ````java
 spec.channelMapping("true", "iced")
-              .channelMapping("false", "hot");
+    .channelMapping("false", "hot");
 ````
 With the `Consumer<RouterSpec<ExpressionEvaluatingRouter>>#accept()` implementation we can provide desired `AbstractMappingMessageRouter` options. One of them is `channelMappings`, when we specify the routing logic by the result of router expresion and the target `MessageChannel` for the apropriate result. In this case `iced` and `hot` are `MessageChannel` names for `IntegrationFlow`s below.
 
@@ -342,7 +343,8 @@ With the `Consumer<RouterSpec<ExpressionEvaluatingRouter>>#accept()` implementat
 ````java
 .get();
 ````
-Any `IntegrationFlows.from()` returns an `IntegrationFlowBuilder` instance and this one extracts an `IntegrationFlow` object from the `IntegrationFlowBuilder` configuration. Everything between `.from()` and `.get()` is an `IntegrationFlow` definition. All accepted components are stored in the `IntegrationFlow` and processed from the `IntegrationFlowBeanPostProcessor` on the bean definition phase.
+This finalizes the flow.
+Any `IntegrationFlows.from()` method returns an `IntegrationFlowBuilder` instance and this `get()` method extracts an `IntegrationFlow` object from the `IntegrationFlowBuilder` configuration. Everything starting from the  `.from()` and up to the method before the `.get()` is an `IntegrationFlow` definition. All defined components are stored in the `IntegrationFlow` and processed by the `IntegrationFlowBeanPostProcessor` during the bean creation phase.
 
 <a name="line21"/>
 21.
@@ -350,9 +352,9 @@ Any `IntegrationFlows.from()` returns an `IntegrationFlowBuilder` instance and t
 @Bean
 public IntegrationFlow icedFlow() {
 ````
-The second `IntegrationFlow` bean definition - for `iced` drinks. Here we demonstrate that several `IntegrationFlow`
-can be wired to the single complex application. Note: it isn't recommended to inject one `IntegrationFlow` to
-another, because of unexpected behaviour. Since they provide Integration components for the bean registration and
+This is the second `IntegrationFlow` bean definition - for `iced` drinks. Here we demonstrate that several `IntegrationFlow`s
+can be wired together to create a single complex application. Note: it isn't recommended to inject one `IntegrationFlow` to
+another; it might cause unexpected behaviour. Since they provide Integration components for the bean registration and
 `MessageChannel`s one of them, the best way to wire and inject is via `MessageChannel` or `@MessagingGateway`
 interfaces.
 
@@ -361,8 +363,8 @@ interfaces.
 ````java
 return IntegrationFlows.from(MessageChannels.queue("iced", 10))
 ````
-The `iced` `IntegrationFlow` starts from limited to `10` `QueueChannel`, which is registered as a bean with name `iced`.
-As you remember we use this name as one of the route mapping (see above #19).
+The `iced` `IntegrationFlow` starts from a `QueueChannel` that has a capacity of `10` messages; it is registered as a bean with the name `iced`.
+As you remember we use this name as one of the route mappings (see above #19).
 
  In our sample, we use here a restricted
 `QueueChannel` to reflect the Cafe kitchen busy state from real life. And here is a place where we need that
@@ -374,11 +376,10 @@ As you remember we use this name as one of the route mapping (see above #19).
 .handle(new GenericHandler<OrderItem>() {
 ````
 The `.handle()` EIP-method of the `iced` flow demonstrates the concrete Cafe kitchen work. Since we can't minimize
-the code with something like Java 8 Lambda expression, but anyway want to avoid some extra component and get a gain
-from Spring Integration Java DSL fluent API, we just provide here an inline implementation for the `GenericHandler`
-functional interface with desired `payload` type as generic argument. With Java 8 example we distribute this `.handle()`
-between several subscriber subflows for the `PublishSubscribeChannel`. However this sample is good too, since it
-shows how we can implement business logic not leaving the current class.
+the code with something like Java 8 Lambda expression, we provide here an inline implementation for the `GenericHandler`
+functional interface with the expected `payload` type as the generic argument. With the Java 8 example, we distribute this `.handle()`
+between several subscriber subflows for a `PublishSubscribeChannel`. However in this case, the logic is all
+implemented in the one method.
 
 <a name="line24"/>
 24.
@@ -389,14 +390,14 @@ System.out.println(Thread.currentThread().getName()
       + " for order #" + payload.getOrderNumber() + ": " + payload);
 return payload;
 ````
-A business logic implementation for the current `.handle()` EIP-component. With
-`Uninterruptibles.sleepUninterruptibly(1, TimeUnit.SECONDS);` we just block current `Thread` for some timeout to demonstrate how
-quickly the Cafe kitchen prepares a drink. After that we just report to the `STDOUT` that the drink is ready and
-return the current `OrderItem` from the `GenericHandler` for the next endpoint in our `IntegrationFlow`. On the
-background the DSL framework registers `ServiceActivatingHandler` for the `MethodInvokingMessageProcessor` to invoke the
-`GenericHandler#handle` at runtime. In addition the framework registers `PollingConsumer` endpoint for the
-`QueueChannel` above. This endpoint relies on that `default poller` to poll messages from the queue. Of course, we
-always can use the specific `poller` for concrete endpoint. For this purpose there is need to provide the second
+The business logic implementation for the current `.handle()` EIP-component. With
+`Uninterruptibles.sleepUninterruptibly(1, TimeUnit.SECONDS);` we just block the current `Thread` for some timeout to demonstrate how
+quickly the Cafe kitchen prepares a drink. After that we just report to `STDOUT` that the drink is ready and
+return the current `OrderItem` from the `GenericHandler` for the next endpoint in our `IntegrationFlow`. In the
+background, the DSL framework registers a `ServiceActivatingHandler` for the `MethodInvokingMessageProcessor` to invoke the
+`GenericHandler#handle` at runtime. In addition, the framework registers a `PollingConsumer` endpoint for the
+`QueueChannel` above. This endpoint relies on the `default poller` to poll messages from the queue. Of course, we
+always can use a specific `poller` for any concrete endpoint. In that case, we would have to provide a second
 `endpointConfigurer` argument to the `.handle()` EIP-method.
 
 <a name="line25"/>
@@ -404,11 +405,10 @@ always can use the specific `poller` for concrete endpoint. For this purpose the
 ````java
 .channel("output")
 ````
-Since it is not the end of our Cafe scenario we just send the result of the current cafe kitchen to the `output`
-using convenient EIP-method `.channel()` and the name of some `MessageChannel` bean (see below #29). But anyway it is
- a logic end of the current `IntegrationFlow`, because we use the `.get()` after that. Nevertheless we can continue
- configure flow here after this implicit `MessageChannel` - it is normal that all integration endpoints are wired
- with `MessageChannel`s, however Spring Integration DSL allows to avoid them for simplification.
+Since it is not the end of our Cafe scenario, we send the result of the current flow to the `output` channel
+using the convenient EIP-method `.channel()` and the name of the `MessageChannel` bean (see below #29). This is the logical
+ end of the current iced drink subflow, so we use the `.get()` method to return the `IntegrationFlow`. Flows that end
+ with a reply-producing handler that don't have a final `.channel()` will return the reply to the message `replyChannel` header.
 
 <a name="line26"/>
 26.
@@ -416,7 +416,7 @@ using convenient EIP-method `.channel()` and the name of some `MessageChannel` b
 @Bean
 public IntegrationFlow hotFlow() {
 ````
-The `IntegrationFlow` definition for the `hot` drinks. Actually it is similar to the previous `iced` drinks flow, but
+The `IntegrationFlow` definition for `hot` drinks. It is similar to the previous `iced` drinks flow, but
 with specific `hot` business logic. It starts from the `hot` `QueueChannel` which is mapped from the router above.
 
 <a name="line27"/>
@@ -439,8 +439,8 @@ One more `IntegrationFlow` bean definition to prepare the `Delivery` for the Caf
 ````java
 return IntegrationFlows.from("output")
 ````
-The `resultFlow` starts from the `DirectChannel`, which is created on bean definition phase with this
-provided name. As you remember we use the `output` name from the Cafe kitchens flows as the last `.channel()` in
+The `resultFlow` starts from the `DirectChannel`, which is created during the bean definition phase with this
+provided name. You will remember that we use the `output` channel name from the Cafe kitchens flows in the last `.channel()` in
 those definitions.
 
 <a name="line30"/>
@@ -450,8 +450,8 @@ those definitions.
 ````
 The `.transform()` EIP-method is for the appropriate pattern implementation and expects some object to convert one
 payload to another. In our sample we use an inline implementation of the `GenericTransformer` functional interface to
- convert `OrderItem` to `Drink` and we specify that using generic arguments. On the background DSL framework
- registers `MessageTransformingHandler` and `EventDrivenConsumer` endpoint with default options to consume messages
+ convert `OrderItem` to `Drink` and we specify that using generic arguments. In the background, the DSL framework
+ registers a `MessageTransformingHandler` and an `EventDrivenConsumer` endpoint with default options to consume messages
  from the `output` `MessageChannel`.
 
 <a name="line31"/>
@@ -464,20 +464,20 @@ public Drink transform(OrderItem orderItem) {
     orderItem.getShots());
 }
 ````
-The business-specific `GenericTransformer#transform()` implementation to demonstrate how we get a gain with Java
-Generics to transform one `payload` to `another`. Note: actually Spring Integration uses `ConversionService` before
+The business-specific `GenericTransformer#transform()` implementation to demonstrate how we benefit from Java
+Generics to transform one `payload` to another. Note: Spring Integration uses `ConversionService` before
 any method invocation and if you provide some specific `Converter` implementation, some domain `payload` can be
-converted to another automatically, when framework meets the positive `Converter` condition.
+converted to another automatically, when the framework has an appropriate registered `Converter`.
 
 <a name="line32"/>
 32.
 ````java
 .aggregate(new Consumer<AggregatorSpec>() {
 ````
-The `.aggregate()` EIP-method provides similar options to configure an `AggregatingMessageHandler` and its endpoint,
-like we can do with the `<aggregator>` component when using Spring Integration XML configuration. Of course, with the Java DSL
-we have more power to configure the aggregator just in place, without any other extra beans. However we demonstrate
-here an aggregator configuration with annotations combination (see below #35).
+The `.aggregate()` EIP-method provides options to configure an `AggregatingMessageHandler` and its endpoint,
+similar to what we can do with the `<aggregator>` component when using Spring Integration XML configuration. Of course, with the Java DSL
+we have more power to configure the aggregator in place, without any other extra beans. However we demonstrate
+here an aggregator configuration with annotations (see below #35).
 From the Cafe business logic perspective we compose the `Delivery` for the initial `Order`, since we `.split()` the original order
 to the `OrderItem`s near the beginning.
 
@@ -488,12 +488,12 @@ public void accept(AggregatorSpec aggregatorSpec) {
      aggregatorSpec.processor(cafeAggregator, null);
 }
 ````
-An inline implementation of the `Consumer` for the `AggregatorSpec`. Using `aggregatorSpec` Builder we can provide
-desired options for the `aggregator` component, which will be registered as `AggregatingMessageHandler` bean. Here we
-just provide `processor` as a reference to the autowired before (see above #11) `CafeAggregator` component (see
-below #35). The second argument of the `.processor()` option is `methodName`. Since we just rely on the aggregator
-annotation configuration for the POJO, we don't need any method here and framework will extract correct POJO methods
-on the background.
+An inline implementation of the `Consumer` for the `AggregatorSpec`. Using the `aggregatorSpec` Builder we can provide
+desired options for the `aggregator` component, which will be registered as an `AggregatingMessageHandler` bean. Here we
+just provide the `processor` as a reference to the autowired (see #11 above) `CafeAggregator` component (see #35 below).
+The second argument of the `.processor()` option is `methodName`. Since we are relying on the aggregator
+annotation configuration for the POJO, we don't need to provide the method here and the framework will determine the correct POJO methods
+in the background.
 
 <a name="line34"/>
 34.
@@ -511,8 +511,8 @@ case to show how existing components from Spring Integration Core (and its modul
 public static class CafeAggregator {
 ````
 The bean to specify the business logic for the `aggregator` above. This bean is picked up by the `@ComponentScan`,
-which is a part of the `@SpringBootApplication` meta-annotation (see above #1). So, this component becomes as a bean
-and we can `@Autowired` it to other component in the application context (see above #11).
+which is a part of the `@SpringBootApplication` meta-annotation (see above #1). So, this component becomes a bean
+and we can automatically wire (`@Autowired`) it to other components in the application context (see #11 above).
 
 <a name="line36"/>
 36.
@@ -523,7 +523,7 @@ public Delivery output(List<Drink> drinks) {
 }
 ````
 The POJO-specific `MessageGroupProcessor` to build the output `payload` based on the payloads from aggregated
-messages. Since we mark this method with `@Aggregator` annotation the target `AggregatingMessageHandler` can extract
+messages. Since we mark this method with the `@Aggregator` annotation, the target `AggregatingMessageHandler` can extract
 this method for the `MethodInvokingMessageGroupProcessor`.
 
 <a name="line37"/>
@@ -537,18 +537,27 @@ public Integer correlation(Drink drink) {
 The POJO-specific `CorrelationStrategy` to extract the custom `correlationKey` from each inbound aggregator message.
 Since we mark this method with `@CorrelationStrategy` annotation the target `AggregatingMessageHandler` can extract
 this method for the `MethodInvokingCorrelationStrategy`.
-There is similar self-explained `@ReleaseStrategy` annotation, but we rely in our Cafe sample just on the default
+There is a similar self-explained `@ReleaseStrategy` annotation, but we rely in our Cafe sample just on the default
 `SequenceSizeReleaseStrategy`, which is based on the `sequenceDetails` message header populated by the `splitter`
 from the beginning of our integration flow.
 
 
-Well, we have finished describing the Cafe Demo sample based on the Spring Integration Java DSL when the Java Lambda
-support is not a case.
+Well, we have finished describing the Cafe Demo sample based on the Spring Integration Java DSL when Java Lambda
+support is not available.
 Compare it with [XML sample](https://github.com/spring-projects/spring-integration-samples/tree/master/applications/cafe/cafe-si)
 and also see [Lambda support tutorial](https://spring.io/blog/2014/11/25/spring-integration-java-dsl-line-by-line-tutorial)
 to get more information regarding Spring Integration.
 
-In addition see [Reference Manual](https://github.com/spring-projects/spring-integration-java-dsl/wiki/Spring-Integration-Java-DSL-Reference)
+As you can see, using the DSL without lambdas is a little more verbose because you need to provide boiler plate code
+for inline anonymous implementations of functional interfaces. However, we believe it is important to support the use
+of the DSL for users who can't yet move to Java 8. Many of the DSL benefits (fluent API, compile-time validation etc)
+are available for all users.
+
+The use of lambdas continues the Spring Framework tradition of reducing or eliminating boiler plate code, so we encourage
+users to try Java 8 and lambdas and to encourage their organizations to consider allowing the use of Java 8 for
+Spring Integration applications.
+
+In addition see the [Reference Manual](https://github.com/spring-projects/spring-integration-java-dsl/wiki/Spring-Integration-Java-DSL-Reference)
 for more information.
 
 As always, we look forward to your comments and feedback ([StackOverflow](http://stackoverflow.com)
