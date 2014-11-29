@@ -289,16 +289,16 @@ The `IntegrationFlow` bean definition. It is the central component of the Spring
 ````java
 return IntegrationFlows.from("orders.input")
 ````
-The `IntegrationFlows` is the main `factory` class to start the `IntegrationFlow`. It provides a number of overloaded `.from()` methods to allow starting a flow from a `SourcePollingChannelAdapter` for a `MessageSource<?>` implementations, e.g. `JdbcPollingChannelAdapter`; from a `MessageProducer`, e.g. `WebSocketInboundChannelAdapter`; or simply a `MessageChannel`. All ".from()" options have several convenient variants to configure the appropriate component for the start of the `IntegrationFlow`. Here we use just a channel name, which is converted to a `DirectChannel` bean definition during bean the definition phase while parsing the `IntegrationFlow`. In the Java 8 variant, we used here a `Lambda definition` - and this `MessageChannel` has been implicitly created with the bean name based on the `IntegrationFlow` bean name.
+The `IntegrationFlows` is the main `factory` class to start the `IntegrationFlow`. It provides a number of overloaded `.from()` methods to allow starting a flow from a `SourcePollingChannelAdapter` for a `MessageSource<?>` implementations, e.g. `JdbcPollingChannelAdapter`; from a `MessageProducer`, e.g. `WebSocketInboundChannelAdapter`; or simply a `MessageChannel`. All ".from()" options have several convenient variants to configure the appropriate component for the start of the `IntegrationFlow`. Here we use just a channel name, which is converted to a `DirectChannel` bean definition during the bean definition phase while parsing the `IntegrationFlow`. In the Java 8 variant, we used here a `Lambda definition` - and this `MessageChannel` has been implicitly created with the bean name based on the `IntegrationFlow` bean name.
 
 <a name="line15"/>
 15.
 ````java
 .split("payload.items", (Consumer) null)
 ````
-Since our integration flow accepts message through the `orders.input` channel, we are ready to consume and process them. The first EIP-method in our scenario is `.split()`. We know that the message `payload` from `orders.input` channel is an `Order` domain object, so we can simply use here a Spring (SpEL) Expression to return `Collection<OrderItem>`. So, this performs the `split` EI pattern, and we send each collection entry as a separate message to the next channel. In the background, the `.split()` method registers a `ExpressionEvaluatingSplitter` `MessageHandler` implementation and thane `EventDrivenConsumer` for that `MessageHandler`, wiring in the `orders.input` channel as the `inputChannel`.
+Since our integration flow accepts message through the `orders.input` channel, we are ready to consume and process them. The first EIP-method in our scenario is `.split()`. We know that the message `payload` from `orders.input` channel is an `Order` domain object, so we can simply use here a Spring (SpEL) Expression to return `Collection<OrderItem>`. So, this performs the `split` EI pattern, and we send each collection entry as a separate message to the next channel. In the background, the `.split()` method registers a `ExpressionEvaluatingSplitter` `MessageHandler` implementation and an `EventDrivenConsumer` for that `MessageHandler`, wiring in the `orders.input` channel as the `inputChannel`.
 
-The second argument for the `.split()` EIP-method is for the `endpointConfigurer` to
+The second argument for the `.split()` EIP-method is for an `endpointConfigurer` to
 customize options like `autoStartup`, `requiresReply`, `adviceChain` etc. We use here `null` to show that we rely
 on the default options for the endpoint. Many of EIP-methods provide overloaded versions with and without
 `endpointConfigurer`. Currently `.split(String expression)` EIP-method without the `endpointConfigurer` argument is not available; this will be addressed in a future release.
@@ -321,7 +321,7 @@ them in parallel in the downstream flow.
 ````java
 .route("payload.iced",
 ````
-The next EIP-method in our scenario is `.route()`, to send `hot/iced` order items to different Cafe kitchens. We again use here a SpEL expression to get the `routingKey` from the incoming message. In the Java 8 variant, we used the a `method-reference` Lambda expression, but for pre Java 8 style we must use SpEL or an inline interface implementation. Many anonymous classes in a flow can make the flow difficult to read so we prefer SpEL in most cases.
+The next EIP-method in our scenario is `.route()`, to send `hot/iced` order items to different Cafe kitchens. We again use here a SpEL expression to get the `routingKey` from the incoming message. In the Java 8 variant, we used a `method-reference` Lambda expression, but for pre Java 8 style we must use SpEL or an inline interface implementation. Many anonymous classes in a flow can make the flow difficult to read so we prefer SpEL in most cases.
 
 <a name="line18"/>
 18.
@@ -440,7 +440,7 @@ One more `IntegrationFlow` bean definition to prepare the `Delivery` for the Caf
 return IntegrationFlows.from("output")
 ````
 The `resultFlow` starts from the `DirectChannel`, which is created during the bean definition phase with this
-provided name. You will remember that we use the `output` channel name from the Cafe kitchens flows in the last `.channel()` in
+provided name. You should remember that we use the `output` channel name from the Cafe kitchens flows in the last `.channel()` in
 those definitions.
 
 <a name="line30"/>
@@ -548,12 +548,12 @@ Compare it with [XML sample](https://github.com/spring-projects/spring-integrati
 and also see [Lambda support tutorial](https://spring.io/blog/2014/11/25/spring-integration-java-dsl-line-by-line-tutorial)
 to get more information regarding Spring Integration.
 
-As you can see, using the DSL without lambdas is a little more verbose because you need to provide boiler plate code
+As you can see, using the DSL without lambdas is a little more verbose because you need to provide boilerplate code
 for inline anonymous implementations of functional interfaces. However, we believe it is important to support the use
 of the DSL for users who can't yet move to Java 8. Many of the DSL benefits (fluent API, compile-time validation etc)
 are available for all users.
 
-The use of lambdas continues the Spring Framework tradition of reducing or eliminating boiler plate code, so we encourage
+The use of lambdas continues the Spring Framework tradition of reducing or eliminating boilerplate code, so we encourage
 users to try Java 8 and lambdas and to encourage their organizations to consider allowing the use of Java 8 for
 Spring Integration applications.
 
