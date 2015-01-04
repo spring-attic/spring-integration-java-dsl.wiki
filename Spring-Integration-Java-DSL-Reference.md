@@ -634,7 +634,7 @@ public IntegrationFlow flow() {
 <repository>
     <id>repository.springframework.maven.snapshot</id>
     <name>Spring Framework Maven Snapshot Repository</name>
-    <url>http://repo.spring.io/libs-snapshot</url>
+    <url>http://repo.spring.io/release</url>
 </repository>
 ````
 ### Artifact
@@ -642,7 +642,7 @@ public IntegrationFlow flow() {
 <dependency>
     <groupId>org.springframework.integration</groupId>
     <artifactId>spring-integration-java-dsl</artifactId>
-    <version>1.0.0.BUILD-SNAPSHOT</version>
+    <version>1.0.1.RELEASE</version>
 </dependency>
 ````
 
