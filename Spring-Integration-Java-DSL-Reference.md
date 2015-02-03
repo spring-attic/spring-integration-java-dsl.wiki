@@ -378,7 +378,7 @@ public IntegrationFlow myFlow() {
 		.get();
 }
 ````
-However one main goal of Spring Integration an achieving of `loose coupling` via runtime type conversion from message payload to target arguments of message handler. Since Java doesn't support generic type rosultion for Lambda classes, we introduced a workaround with additional `paylodType` argument for the most EIP-methods and `LambdaMessageProcessor`, which delegates the hard conversion work to the Spring's `ConversionService` using provided `type` and requested message to target method arguments. The `IntegrationFlow` might look like this:
+However one main goal of Spring Integration an achieving of `loose coupling` via runtime type conversion from message payload to target arguments of message handler. Since Java doesn't support generic type rosultion for Lambda classes, we introduced a workaround with additional `payloadType` argument for the most EIP-methods and `LambdaMessageProcessor`, which delegates the hard conversion work to the Spring's `ConversionService` using provided `type` and requested message to target method arguments. The `IntegrationFlow` might look like this:
 ````java
 @Bean
 public IntegrationFlow integerFlow() {
