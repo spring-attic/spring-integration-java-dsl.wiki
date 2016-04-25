@@ -524,7 +524,7 @@ public IntegrationFlow ftpInboundFlow() {
                         .preserveTimestamp(true)
                         .remoteDirectory("ftpSource")
                         .regexFilter(".*\\.txt$")
-                        .localFilenameGeneratorExpression("#this.toUpperCase() + '.a'")
+                        .localFilenameExpression("#this.toUpperCase() + '.a'")
                         .localDirectory(new File("tmp")),
                       e -> e.id("ftpInboundAdapter"))
                .channel(MessageChannels.queue("ftpInboundResultChannel"))
