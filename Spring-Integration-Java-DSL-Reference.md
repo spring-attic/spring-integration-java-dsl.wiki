@@ -540,7 +540,9 @@ public IntegrationFlow httpInboundGatewayFlow() {
                     .headerExpression("country", "#pathVariables.country")
                     .payloadExpression("#requestParams.msg[0]"))
             .handle((payload, headers) ->
-                    "de".equals(headers.get("country")) ? "Hallo " + payload : "Hello " + payload)
+                    "de".equals(headers.get("country")) 
+                        ? "Hallo " + payload 
+                        : "Hello " + payload)
             .get();
 }
 
