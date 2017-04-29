@@ -473,7 +473,7 @@ Spring Integration programming model, but we haven't done any real integration y
 This requires access to remote resources via http, jms, amqp, tcp, jdbc, ftp, smtp, and the like, or access to the local file system. Spring Integration supports all of these and more. Ideally,
 the DSL should offer first class support for all of these but it is a daunting task to implement all of these and keep up as new adapters are added to Spring Integration. So the expectation is that the DSL will continually be catching up with Spring Integration.
 
-Anyway we are providing the hi-level API to define protocol-specific seamlessly. This is achieved with `Factory` and `Builder` patterns and, of course, with Lambdas. The factory classes can be considered "Namespace Factories", because they play the same role as XML namespace for components from the concrete protocol-specific Spring Integration modules. Currently, Spring Integration Java DSL supports now `Amqp`, `Jms`, `Files`, `(S)Ftp`, and `Mail` namespace factories:
+Anyway we are providing the hi-level API to define protocol-specific seamlessly. This is achieved with `Factory` and `Builder` patterns and, of course, with Lambdas. The factory classes can be considered "Namespace Factories", because they play the same role as XML namespace for components from the concrete protocol-specific Spring Integration modules. Currently, Spring Integration Java DSL supports now `Amqp`, `Jms`, `Files`, `(S)Ftp`, `Http` and `Mail` namespace factories:
 ````java
 @Bean
 public IntegrationFlow amqpFlow() {
@@ -529,6 +529,19 @@ public IntegrationFlow ftpInboundFlow() {
                       e -> e.id("ftpInboundAdapter"))
                .channel(MessageChannels.queue("ftpInboundResultChannel"))
                .get();
+}
+
+@Bean
+public IntegrationFlow httpInboundGatewayFlow() {
+    return IntegrationFlows.from(Http.inboundGateway("/hello/{country}")
+                    .requestMapping(r -> r
+                            .methods(HttpMethod.GET)
+                            .params("msg"))
+                    .headerExpression("country", "#pathVariables.country")
+                    .payloadExpression("#requestParams.msg[0]"))
+            .handle((payload, headers) ->
+                    "de".equals(headers.get("country")) ? "Hallo " + payload : "Hello " + payload)
+            .get();
 }
 
 @Bean
