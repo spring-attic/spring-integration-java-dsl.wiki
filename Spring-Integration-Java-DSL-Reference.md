@@ -26,6 +26,7 @@ Spring Integration Java DSL
 The Spring Integration JavaConfig and DSL extension provides a set of convenient Builders and a fluent API to configure Spring Integration message flows from Spring `@Configuration` classes.
 
 <a name="examples"/>
+
 ## Example Configurations
 
 ````java
@@ -59,6 +60,7 @@ As the result after `ApplicationContext` start up Spring Integration endpoints a
 Such configuration can be used to replace XML configuration or along side with it.
 
 <a name="intro"/>
+
 ## Introduction
 
 The Java DSL for Spring Integration is essentially a facade for Spring Integration. This guide assumes you are familiar with Spring Integration. If this is not the case, the [Spring Integration Reference](http://docs.spring.io/spring-integration/docs/latest-ga/reference/html/) is a good place to begin.
@@ -71,6 +73,7 @@ The [cafe](https://github.com/spring-projects/spring-integration-samples/tree/ma
 In this Reference we provide an overview of crucial principles and components. More info you can get from project's [source code](https://github.com/spring-projects/spring-integration-extensions/tree/master/spring-integration-java-dsl).
 
 <a name="works"/>
+
 ## How it Works
 
 The DSL is  presented by the `IntegrationFlows` Factory for the `IntegrationFlowBuilder`. This 
@@ -83,6 +86,7 @@ The Java DSL uses Spring Integration classes directly and bypasses any XML gener
 However, the DSL offers more than syntactic sugar on top of XML. One of its most compelling features is the ability to define inline Lambdas to implement endpoint logic, eliminating the need for external classes to implement custom logic. In some sense, Spring Integration's support for the Spring Expression Language (SpEL) and inline scripting address this, but Java Lambdas are easier and much more powerful.
 
 <a name="basics"/>
+
 ## DSL Basics
 
 The core DSL package contains the `IntegrationFlowBuilder` API mentioned above and a bunch of `IntegrationComponentSpec` implementations which are builders too and provide the fluent API to configure concrete endpoints.
@@ -130,6 +134,7 @@ public IntegrationFlow myFlow() {
 The above example composes a sequence of Filter->Transformer->Service Activator. The flow is 'one way', that is it does not provide a a reply message but simply prints the payload to STDOUT. The endpoints are automatically wired together using direct channels.
 
 <a name="channels"/>
+
 ## Message Channels
 
 In addition to the `IntegrationFlowBuilder` with EIP-methods the Java DSL provides a fluent API to configure
@@ -198,6 +203,7 @@ Caused by: java.lang.IllegalStateException: Could not register object [queueChan
 To make it working there is just need to declare `@Bean` for that channel and use its bean-method from different `IntegrationFlow`s.
 
 <a name="pollers"/>
+
 ## Pollers
 
 A similar fluent API is provided to configure `PollerMetadata` for `AbstractPollingEndpoint` implementations. The `Pollers` builder factory can be used to configure common bean definitions or those created from `IntegrationFlowBuilder` EIP-methods:
@@ -209,6 +215,7 @@ public PollerMetadata poller() {
 ````
 
 <a name="endpointConfig"/>
+
 ## DSL and Endpoint Configuration
 
 All `IntegrationFlowBuilder` EIP-methods have a variant to apply the Lambda parameter to provide options
@@ -226,6 +233,7 @@ public IntegrationFlow flow2() {
 In addition the `EndpointSpec` provides the `id()` method to allow you to register an endpoint bean with a  given bean name, rather than a generated one.
 
 <a name="transformers"/>
+
 ## Transformers
 
 The DSL API provides a convenient, fluent `Transformers` factory to be used as inline target object definition within `.transform()` EIP-method:
@@ -242,6 +250,7 @@ public IntegrationFlow transformFlow() {
 It avoids inconvenient coding using setters and makes the flow definition more straightforward. Note, that `Transformers` can be use to declare target `Transformer`s as `@Bean`s and, again, use them from `IntegrationFlow` definition as bean-methods. Nevertheless, the DSL parser takes care about bean declarations for inline objects, if they aren't defined as beans yet.
 
 <a name="inboundAdapters"/>
+
 ## Inbound Channel Adapters
 
 Typically message flows start from some Inbound Channel Adapter (e.g. `<int-jdbc:inbound-channel-adapter>`). The adapter is configured with `<poller>` and it asks a `MessageSource<?>` for messages periodically. Java DSL allows to start `IntegrationFlow` from `MessageSource<?>`, too. For this purpose `IntegrationFlows` builder factory provides overloaded `from(MessageSource<?> messageSource)` method. The `MessageSource<?>` should be configured as a bean and provided as argounet for that method. The second parameter of `from()` is a `Consumer<SourcePollingChannelAdapterSpec>` Lambda and allows to provide options for `SourcePollingChannelAdapter`, e.g. `PollerMetadata` or `SmartLifecycle`:
@@ -265,6 +274,7 @@ public IntegrationFlow pollingFlow() {
 The next sections discuss selected endpoints which require further explanation.
 
 <a name="routers"/>
+
 ## Message Routers
 
 Spring Integration natively provides specialized router types including:
@@ -317,6 +327,7 @@ public IntegrationFlow recipientListFlow() {
 ````
 
 <a name="splitters"/>
+
 ## Splitters
 
 A splitter is created using the `split()` EIP-method. By default, if the payload is a Collection or Array,
@@ -337,6 +348,7 @@ This creates a splitter that splits a message containing a comma delimited Strin
 Note: the `getT2()` method comes from `Tuple` `Collection` which is the result of `EndpointSpec.get()` and represents a pair of `ConsumerEndpointFactoryBean` and `DefaultMessageSplitter` for the example above.
 
 <a name="aggregators"/>
+
 ## Aggregators and Resequencers
 
 An Aggregator is conceptually the converse of a splitter. It aggregates a sequence of individual messages into a single message and is necessarily more complex. By default, an aggregator will return a message containing a collection of payloads from incoming messages. The same rules are applied for Resequencer:
@@ -366,6 +378,7 @@ However, you may change the default behavior by specifying a release strategy an
 The similar Lambda configurations are provided for the `resequence()` EIP-method.
 
 <a name="serviceActivators"/>
+
 ## ServiceActivators (.handle())
 
 The `.handle()` EIP-method's goal is to invoke any `MessageHandler` implementation or any method on some POJO.
@@ -391,6 +404,7 @@ public IntegrationFlow integerFlow() {
 Of course we register some custom `BytesToIntegerConverter` within `ConversionService` and get rid of that aditional `.transform()`.
 
 <a name="flows"/>
+
 ## Working With Message Flows
 
 As we have seen, `IntegrationFlowBuilder` provides a top level API to produce Integration components wired to message flows. This is convenient if your integration may be accomplished with a single flow (which is often the case). Alternately `IntegrationFlow`s can be joined via `MessageChannel`s.
@@ -413,6 +427,7 @@ The result of this definition is the same bunch of Integration components wired 
 Only limitation is here, that this flow is started with named direct channel - `lambdaFlow.input`. And Lambda flow can't start from `MessageSource` or `MessageProducer`.
 
 <a name="functionExpression"/>
+
 ## FunctionExpression
 
 The `FunctionExpression` (an implementation of SpEL `Expression`) has been introduced to get a gain of Java and Lambda usage for the method and its `generics` context. The `Function<T, R>` option is provided for the DSL components alongside with `expression` option, when there is the implicit `Strategy` variant from Core Spring Integration. The usage may look like:
@@ -424,6 +439,7 @@ The `FunctionExpression` (an implementation of SpEL `Expression`) has been intro
 The `FunctionExpression` also supports runtime type conversion as it is done in the standard `SpelExpression`.
 
 <a name="subflows"/>
+
 ## Sub Flows support
 
 Some of `if...else` and `publish-subscribe` components provide the support to specify their logic or mapping using `Sub Flows`. The simplest sample is `.publishSubscribeChannel()`:
@@ -466,6 +482,7 @@ The `.channelMapping()` continues to work as in regular `Router` mapping, but th
 Of course, subflows can be nested with any depth, but we don't recommend to do that because, in fact, even in the router case, adding complex subflows within a flow would quickly begin to look like a plate of spaghetti and difficult for a human to parse.
 
 <a name="adapters"/>
+
 ## Using Protocol Adapters
 
 All of the examples so far illustrate how the DSL supports a messaging architecture using the
@@ -642,6 +659,7 @@ public IntegrationFlow flow() {
 ````
 
 <a name="maven"/>
+
 ## Maven
 
 ### Repository
@@ -662,6 +680,7 @@ public IntegrationFlow flow() {
 ````
 
 <a name="support"/>
+
 ## Support
 
 Check out the [spring-integration][spring-integration tag] tag on [Stack Overflow][]. [Commercial support][] is available, too.
