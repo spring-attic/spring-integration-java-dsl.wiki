@@ -382,7 +382,7 @@ The similar Lambda configurations are provided for the `resequence()` EIP-method
 ## ServiceActivators (.handle())
 
 The `.handle()` EIP-method's goal is to invoke any `MessageHandler` implementation or any method on some POJO.
-Anothe option to define "activity" via Lambda expression. Hance a generic `GenericHandler<P>` functional interface has been introduced. Is `handle` method requires two arguments - `P payload` and `Map<String, Object> headers`. Having that we can define a flow like this:
+Another option to define "activity" via Lambda expression. Hence a generic `GenericHandler<P>` functional interface has been introduced. Is `handle` method requires two arguments - `P payload` and `Map<String, Object> headers`. Having that we can define a flow like this:
 ````java
 @Bean
 public IntegrationFlow myFlow() {
