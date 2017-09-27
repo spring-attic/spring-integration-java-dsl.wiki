@@ -16,6 +16,8 @@ Spring Integration Java DSL
 - [Splitters](#splitters)
 - [Aggregators and Resequencers](#aggregators)
 - [Service Activators (.handle)](#serviceActivators)
+- [Operator log()](#log)
+- [WireTap for MessageChannels](#wiretap)
 - [Working with Message Flows](#flows)
 - [FunctionExpression](#functionExpression)
 - [Sub Flows](#subflows)
@@ -316,15 +318,26 @@ The `routeToRecipients()` method takes a `Consumer<RecipientListRouterSpec>`:
 public IntegrationFlow recipientListFlow() {
 	return IntegrationFlows.from("recipientListInput")
 			.<String, String>transform(p -> p.replaceFirst("Payload", ""))
-                        .routeToRecipients(r ->
-                                r.defaultOutputChannel(defaultOutputChannel())
-                                 .recipient("foo-channel", "'foo' == payload")
-                                 .recipient("bar-channel", m -> m.getHeaders().containsKey("recipient") 
-                                                           && (boolean) m.getHeaders().get("recipient"))
-			)
+                     	.routeToRecipients(r -> r
+				.recipient("foo-channel", "'foo' == payload")
+				.recipient("bar-channel", m ->
+					m.getHeaders().containsKey("recipient")
+						&& (boolean) m.getHeaders().get("recipient"))
+				.recipientFlow("'foo' == payload or 'bar' == payload or 'baz' == payload",
+					f -> f.<String, String>transform(String::toUpperCase)
+						.channel(c -> c.queue("recipientListSubFlow1Result")))
+				.recipientFlow((String p) -> p.startsWith("baz"),
+					f -> f.transform("Hello "::concat)
+						.channel(c -> c.queue("recipientListSubFlow2Result")))
+				.recipientFlow(new FunctionExpression<Message<?>>(m ->
+                                		   "bax".equals(m.getPayload())),
+					f -> f.channel(c -> c.queue("recipientListSubFlow3Result")))
+				.defaultOutputToParentFlow())
 			.get();
 }
 ````
+
+The `.defaultOutputToParentFlow()` of the `.routeToRecipients()` allows to make the router's `defaultOutput` as a gateway to continue a process for the unmatched messages in the main flow.
 
 <a name="splitters"/>
 
@@ -402,6 +415,40 @@ public IntegrationFlow integerFlow() {
 }
 ````
 Of course we register some custom `BytesToIntegerConverter` within `ConversionService` and get rid of that aditional `.transform()`.
+
+<a name="log"/>
+
+## Operator log()
+
+For convenience to log the message journey Spring Integration manner (a-la `<logging-channel-adapter>`), a `log()` operator is presented.
+Underneath it is represented just by `WireTap` `ChannelInterceptor` and `LoggingHandler` as subscriber.
+It is responsible to log message incoming into the next endpoint:
+````java
+.filter(...)
+.log(LoggingHandler.Level.ERROR, "test.category", m -> m.getHeaders().getId())
+.route(...)
+````
+In this example an `id` header will be logged with `ERROR` level onto "test.category" only for messages passed the filter and before routing.
+
+<a name="wiretap"/>
+
+## MessageChannelSpec.wireTap()
+
+A `.wireTap()` fluent API exists for `MessageChannelSpec` builders.
+A target configuration gains much more from Java DSL usage:
+````java
+@Bean
+public QueueChannelSpec myChannel() {
+    return MessageChannels
+            .queue()
+            .wireTap("loggingFlow.input");
+}
+
+@Bean
+public IntegrationFlow loggingFlow() {
+    return f -> f.log();
+}
+````
 
 <a name="flows"/>
 
